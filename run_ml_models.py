@@ -42,11 +42,14 @@ def load_features():
     val   = df[df["split"] == "val"]
     test  = df[df["split"] == "test"]
 
-    X_tr = train[feat_cols].values.astype(np.float32)
+    from sklearn.impute import SimpleImputer
+    imputer = SimpleImputer(strategy="median")
+
+    X_tr = imputer.fit_transform(np.nan_to_num(train[feat_cols].values.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0))
     y_tr = train["task_label"].values.astype(int)
-    X_va = val[feat_cols].values.astype(np.float32)
+    X_va = imputer.transform(np.nan_to_num(val[feat_cols].values.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0))
     y_va = val["task_label"].values.astype(int)
-    X_te = test[feat_cols].values.astype(np.float32)
+    X_te = imputer.transform(np.nan_to_num(test[feat_cols].values.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0))
     y_te = test["task_label"].values.astype(int)
 
     # Combine train+val for final model fit
@@ -75,12 +78,12 @@ def get_model_configs():
     import xgboost as xgb
     import lightgbm as lgb
 
-    RF_base  = RandomForestClassifier(100, random_state=42, n_jobs=-1)
+    RF_base  = RandomForestClassifier(100, random_state=42, n_jobs=1)
     LR_base  = LogisticRegression(C=1, max_iter=500, random_state=42)
     XGB_base = xgb.XGBClassifier(n_estimators=100, learning_rate=0.1,
                                    max_depth=3, use_label_encoder=False,
                                    eval_metric="mlogloss", random_state=42,
-                                   n_jobs=-1, verbosity=0)
+                                   n_jobs=1, verbosity=0)
 
     configs = [
         # LINEAR (10)
@@ -92,8 +95,8 @@ def get_model_configs():
         ("LDA_svd",      LinearDiscriminantAnalysis(solver="svd")),
         ("LDA_shrink",   LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto")),
         ("QDA",          QuadraticDiscriminantAnalysis()),
-        ("SGD",          SGDClassifier(loss="hinge", max_iter=200, random_state=42, n_jobs=-1)),
-        ("Perceptron",   Perceptron(max_iter=200, random_state=42, n_jobs=-1)),
+        ("SGD",          SGDClassifier(loss="hinge", max_iter=200, random_state=42, n_jobs=1)),
+        ("Perceptron",   Perceptron(max_iter=200, random_state=42, n_jobs=1)),
 
         # SVM (9)
         ("SVM_Lin_C0.1", SVC(kernel="linear", C=0.1,  probability=True, random_state=42)),
@@ -107,10 +110,10 @@ def get_model_configs():
         ("SVM_Poly3",    SVC(kernel="poly",   C=1,    degree=3,      probability=True, random_state=42)),
 
         # KNN / NB (6)
-        ("KNN_k3",       KNeighborsClassifier(n_neighbors=3,  n_jobs=-1)),
-        ("KNN_k5",       KNeighborsClassifier(n_neighbors=5,  n_jobs=-1)),
-        ("KNN_k9",       KNeighborsClassifier(n_neighbors=9,  n_jobs=-1)),
-        ("KNN_k5_man",   KNeighborsClassifier(n_neighbors=5,  metric="manhattan", n_jobs=-1)),
+        ("KNN_k3",       KNeighborsClassifier(n_neighbors=3,  n_jobs=1)),
+        ("KNN_k5",       KNeighborsClassifier(n_neighbors=5,  n_jobs=1)),
+        ("KNN_k9",       KNeighborsClassifier(n_neighbors=9,  n_jobs=1)),
+        ("KNN_k5_man",   KNeighborsClassifier(n_neighbors=5,  metric="manhattan", n_jobs=1)),
         ("GaussianNB",   GaussianNB()),
         ("ComplementNB", ComplementNB()),
 
@@ -120,24 +123,24 @@ def get_model_configs():
         ("DT_full",      DecisionTreeClassifier(max_depth=None,                      random_state=42)),
 
         # RANDOM FORESTS / EXTRA TREES / BAGGING (6)
-        ("RF_100_sqrt",  RandomForestClassifier(100, max_features="sqrt",  random_state=42, n_jobs=-1)),
-        ("RF_200_sqrt",  RandomForestClassifier(200, max_features="sqrt",  random_state=42, n_jobs=-1)),
-        ("RF_100_log2",  RandomForestClassifier(100, max_features="log2",  random_state=42, n_jobs=-1)),
-        ("ET_100",       ExtraTreesClassifier(100, random_state=42, n_jobs=-1)),
-        ("ET_200",       ExtraTreesClassifier(200, random_state=42, n_jobs=-1)),
+        ("RF_100_sqrt",  RandomForestClassifier(100, max_features="sqrt",  random_state=42, n_jobs=1)),
+        ("RF_200_sqrt",  RandomForestClassifier(200, max_features="sqrt",  random_state=42, n_jobs=1)),
+        ("RF_100_log2",  RandomForestClassifier(100, max_features="log2",  random_state=42, n_jobs=1)),
+        ("ET_100",       ExtraTreesClassifier(100, random_state=42, n_jobs=1)),
+        ("ET_200",       ExtraTreesClassifier(200, random_state=42, n_jobs=1)),
         ("Bagging_DT50", BaggingClassifier(
                             DecisionTreeClassifier(max_depth=5),
-                            n_estimators=50, random_state=42, n_jobs=-1)),
+                            n_estimators=50, random_state=42, n_jobs=1)),
 
         # BOOSTING (8)
         ("AdaBoost50",   AdaBoostClassifier(n_estimators=50,  learning_rate=0.1,  random_state=42, algorithm="SAMME")),
         ("AdaBoost100",  AdaBoostClassifier(n_estimators=100, learning_rate=1.0,  random_state=42, algorithm="SAMME")),
         ("GBM_d3",       GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=3, random_state=42)),
         ("GBM_d5",       GradientBoostingClassifier(n_estimators=200, learning_rate=0.01, max_depth=5, random_state=42)),
-        ("XGB_d3",       xgb.XGBClassifier(n_estimators=100, learning_rate=0.1,  max_depth=3, random_state=42, n_jobs=-1, verbosity=0, eval_metric="mlogloss")),
-        ("XGB_d5",       xgb.XGBClassifier(n_estimators=100, learning_rate=0.05, max_depth=5, random_state=42, n_jobs=-1, verbosity=0, eval_metric="mlogloss")),
-        ("LGB_100",      lgb.LGBMClassifier(n_estimators=100, learning_rate=0.1,  random_state=42, n_jobs=-1, verbose=-1)),
-        ("LGB_200",      lgb.LGBMClassifier(n_estimators=200, learning_rate=0.05, random_state=42, n_jobs=-1, verbose=-1)),
+        ("XGB_d3",       xgb.XGBClassifier(n_estimators=100, learning_rate=0.1,  max_depth=3, random_state=42, n_jobs=1, verbosity=0, eval_metric="mlogloss")),
+        ("XGB_d5",       xgb.XGBClassifier(n_estimators=100, learning_rate=0.05, max_depth=5, random_state=42, n_jobs=1, verbosity=0, eval_metric="mlogloss")),
+        ("LGB_100",      lgb.LGBMClassifier(n_estimators=100, learning_rate=0.1,  random_state=42, n_jobs=1, verbose=-1)),
+        ("LGB_200",      lgb.LGBMClassifier(n_estimators=200, learning_rate=0.05, random_state=42, n_jobs=1, verbose=-1)),
 
         # MLP (3)
         ("MLP_64",       MLPClassifier(hidden_layer_sizes=(64,),     activation="relu",  solver="adam",  max_iter=300, random_state=42)),
@@ -147,7 +150,7 @@ def get_model_configs():
         # VOTING ENSEMBLE (1)
         ("Voting_soft",  VotingClassifier(
                             estimators=[("lr", LR_base), ("rf", RF_base), ("xgb", XGB_base)],
-                            voting="soft", n_jobs=-1)),
+                            voting="soft", n_jobs=1)),
     ]
     return configs
 
