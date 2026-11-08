@@ -5,7 +5,11 @@ import argparse
 
 def get_args():
     p = argparse.ArgumentParser(description="CogProfile-Net benchmark")
-    p.add_argument("--data_dir",  default="./data",       help="Folder containing X_raw.npy, y_task.npy, participant_ids.npy")
+    p.add_argument(
+        "--data_dir",
+        default="./data/processed/scalograms",
+        help="Folder with scalograms.npy, windows_raw.npy, labels.npy, subject_ids.npy"
+    )
     p.add_argument("--cache_dir", default="./eeg_cache")
     p.add_argument("--out_dir",   default="./bench_out")
     p.add_argument("--archs",     nargs="+", default=["A","B","C","D"])
@@ -19,11 +23,8 @@ def get_args():
 
 SFREQ      = 128
 N_CH       = 14
-WIN        = 128
-STEP       = 32
-N_FREQ     = 64
-PAD        = 32
-WAVELET    = "cmor1.5-1.0"
+WIN        = 128       # samples per sub-window (1 second)
+N_FREQ     = 64        # CWT frequency bins
 N_CLASSES  = 5
 
 EEG_CH = ["AF3","F7","F3","FC5","T7","P7","O1","O2","P8","T8","FC6","F4","F8","AF4"]
@@ -47,3 +48,7 @@ TOPO_T_STEPS  = 16
 DIM_NONLIN    = 56
 DIM_NODE      = 13
 DIM_RIEM      = 5 * (N_CH * (N_CH + 1) // 2)   # 525
+
+# CWT frequency axis (ascending) — matches how scalograms.npy was built
+import numpy as np
+FREQS_ASC = np.logspace(np.log10(1.0), np.log10(45.0), N_FREQ)

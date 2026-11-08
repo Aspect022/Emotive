@@ -1,0 +1,166 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="CogProfile-Net v3 Architecture" id="ETTVoOEtBKMN62aropmF">
+    <mxGraphModel dx="1373" dy="811" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontStyle=1;fontColor=#1a1a1a;" value="CogProfile-Net v3 — Multi-Branch Cognitive State Decoding Architecture" vertex="1">
+          <mxGeometry height="32" width="1280" x="100" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontColor=#1a1a1a;arcSize=12;" value="&lt;b&gt;Raw EEG Signal&lt;/b&gt;&lt;br&gt;14 Channels × 128 Samples (1 sec @ 128 Hz)&lt;br&gt;Emotiv EPOC+ Consumer Headset  |  25 Subjects  |  5 Cognitive Tasks" vertex="1">
+          <mxGeometry height="58" width="600" x="430" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;fontColor=#1a1a1a;arcSize=12;" value="&lt;b&gt;BRANCH A&lt;/b&gt;&lt;br&gt;Multi-Band CWT Scalogram" vertex="1">
+          <mxGeometry height="48" width="260" x="50" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;fontColor=#1a1a1a;arcSize=12;" value="&lt;b&gt;BRANCH B&lt;/b&gt;&lt;br&gt;ERDS Spectrogram" vertex="1">
+          <mxGeometry height="48" width="260" x="550" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;fontColor=#1a1a1a;arcSize=12;" value="&lt;b&gt;BRANCH C&lt;/b&gt;&lt;br&gt;Nonlinear Dynamic Features" vertex="1">
+          <mxGeometry height="48" width="260" x="1060" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;5-Band Frequency Decomposition&lt;br&gt;δ: 0.5–4 Hz  |  θ: 4–8 Hz  |  α: 8–13 Hz&lt;br&gt;β: 13–30 Hz  |  γ: 30–45 Hz&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="30" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;CWT Scalogram Stack&lt;br&gt;(Morlet Wavelet per Band)&lt;br&gt;Shape: 14ch × 5 Bands × 64freq × 128t&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="30" y="363" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;Band Attention Block&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="30" y="466" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;ViT Encoder&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="30" y="569" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-10" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#647687;strokeColor=#314354;fontColor=#ffffff;fontSize=12;fontStyle=1;" value="z_A  ∈  ℝ¹²⁸" vertex="1">
+          <mxGeometry height="44" width="190" x="85" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;Per-Subject Baseline Computation&lt;br&gt;(Mean power during rest epoch)&lt;br&gt;Removes inter-subject amplitude bias&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="530" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;ERDS Spectrogram&lt;br&gt;ERDS(t,f) = [P_active(t,f) − P_baseline(f)]&lt;br&gt;/ P_baseline(f) × 100%&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="530" y="363" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;Resize to 224×224 + Normalize&lt;br&gt;Stack into RGB Image Tensor&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="530" y="466" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;ViT Encoder&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="530" y="569" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-15" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#647687;strokeColor=#314354;fontColor=#ffffff;fontSize=12;fontStyle=1;" value="z_B  ∈  ℝ¹²⁸" vertex="1">
+          <mxGeometry height="44" width="190" x="585" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;Per-Electrode Feature Extraction&lt;br&gt;14 Emotiv EPOC+ Scalp Electrodes&lt;/font&gt;" vertex="1">
+          <mxGeometry height="48" width="300" x="1040" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;Nonlinear Dynamic Metrics (per electrode)&lt;br&gt;• Sample Entropy (SampEn) — signal predictability&lt;br&gt;• Higuchi Fractal Dimension (HFD) — self-similarity&lt;br&gt;• Permutation Entropy (PermEn) — ordinal dynamics&lt;br&gt;• Lempel-Ziv Complexity (LZC) — pattern diversity&lt;br&gt;&lt;b&gt;Feature Vector: 14 × 4 = 56 features&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="300" x="1040" y="353" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;MLP Encoder&lt;br&gt;56 → 128 → 64  (ReLU + Dropout 0.3)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="48" width="300" x="1040" y="516" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-19" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#647687;strokeColor=#314354;fontColor=#ffffff;fontSize=12;fontStyle=1;" value="z_C  ∈  ℝ⁶⁴" vertex="1">
+          <mxGeometry height="44" width="190" x="1095" y="612" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;fontColor=#1a1a1a;arcSize=8;dashed=1;strokeWidth=2;" value="&lt;b&gt;SHAP Attribution&lt;/b&gt;&lt;br&gt;GradientExplainer&lt;br&gt;→ Electrode Importance Map&lt;br&gt;   per Cognitive Task" vertex="1">
+          <mxGeometry height="70" width="190" x="1380" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;fontColor=#1a1a1a;arcSize=12;fontStyle=1;strokeWidth=2;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;&lt;b&gt;Cross-Attention Fusion&lt;/b&gt;&lt;br&gt;Bidirectional Attention: z_A ↔ z_B  |  Gated Concatenation with z_C&lt;br&gt;→ z_fused ∈ ℝ¹²⁸  (Projection Layer + LayerNorm)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="65" width="600" x="380" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;&lt;b&gt;EDL Classification Head&lt;/b&gt;&lt;br&gt;Dirichlet Distribution α = (α₁…α₅)&lt;br&gt;5-Class + Uncertainty Score&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="300" x="265" y="895" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontColor=#1a1a1a;arcSize=8;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;&lt;b&gt;DEC Clustering&lt;/b&gt;&lt;br&gt;Student-t Distribution&lt;br&gt;8 Cognitive Attractor Centroids&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="300" x="805" y="895" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontColor=#1a1a1a;arcSize=12;fontStyle=1;strokeWidth=2;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;COGNITIVE STATE OUTPUT&lt;br&gt;&lt;b&gt;Mental Arithmetic  |  Pattern Recognition  |  Reading Comprehension  |  Sustained Attention  |  Spatial Reasoning&lt;/b&gt;&lt;br&gt;+ Prediction Confidence  (Evidence-Calibrated Uncertainty via EDL)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="65" width="700" x="330" y="1015" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-25" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="6sZN0YeSsZILXbxiyQKC-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-26" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="6sZN0YeSsZILXbxiyQKC-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-27" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="6sZN0YeSsZILXbxiyQKC-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-28" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-29" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-6" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-30" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-7" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-31" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-8" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-32" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-9" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-33" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-34" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-11" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-35" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-12" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-36" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-13" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-37" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-14" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-38" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-5" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-39" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-16" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-40" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-17" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-41" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-18" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d6b656;strokeWidth=1.5;" target="6sZN0YeSsZILXbxiyQKC-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-42" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-19" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;strokeColor=#d79b00;strokeWidth=2;endArrow=open;endFill=0;" target="6sZN0YeSsZILXbxiyQKC-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-43" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#9673a6;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="179.96989787664026" y="675.0022580645161" as="sourcePoint" />
+            <mxPoint x="585" y="770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-44" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-15" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#9673a6;strokeWidth=2;" target="6sZN0YeSsZILXbxiyQKC-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-45" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#9673a6;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="780" y="640" />
+            </Array>
+            <mxPoint x="1095" y="640" as="sourcePoint" />
+            <mxPoint x="780" y="780" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-46" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-21" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;strokeWidth=2;" target="6sZN0YeSsZILXbxiyQKC-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-47" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-21" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;strokeWidth=2;" target="6sZN0YeSsZILXbxiyQKC-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-48" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-22" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;strokeWidth=2;" target="6sZN0YeSsZILXbxiyQKC-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6sZN0YeSsZILXbxiyQKC-49" edge="1" parent="1" source="6sZN0YeSsZILXbxiyQKC-23" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#82b366;strokeWidth=2;" target="6sZN0YeSsZILXbxiyQKC-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

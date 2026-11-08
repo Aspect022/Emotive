@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CogProfile-Net v3 — Architecture Reference Document</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #1a1a2e;
+    background: #ffffff;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 50px;
+  }
+
+  /* ── COVER PAGE ─────────────────────────────────── */
+  .cover {
+    text-align: center;
+    padding: 60px 0 40px;
+    border-bottom: 3px solid #4a4e8c;
+    margin-bottom: 50px;
+    page-break-after: always;
+  }
+  .cover .badge {
+    display: inline-block;
+    background: #4a4e8c;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .cover h2 {
+    font-size: 18px;
+    font-weight: 400;
+    color: #555;
+    margin-bottom: 30px;
+  }
+  .cover .meta {
+    font-size: 12px;
+    color: #777;
+    margin-top: 20px;
+  }
+
+  /* ── TABLE OF CONTENTS ──────────────────────────── */
+  .toc {
+    background: #f8f9ff;
+    border-left: 4px solid #4a4e8c;
+    padding: 25px 30px;
+    margin-bottom: 50px;
+    border-radius: 0 8px 8px 0;
+    page-break-after: always;
+  }
+  .toc h3 { font-size: 14px; font-weight: 700; color: #4a4e8c; margin-bottom: 15px; letter-spacing: 1px; text-transform: uppercase; }
+  .toc ol { margin-left: 20px; }
+  .toc li { margin: 5px 0; font-size: 13px; color: #333; }
+  .toc li span { color: #888; font-size: 11px; margin-left: 6px; }
+
+  /* ── SECTION HEADERS ────────────────────────────── */
+  .section {
+    margin-bottom: 45px;
+    page-break-inside: avoid;
+  }
+  .section-number {
+    display: inline-block;
+    background: #4a4e8c;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    border-radius: 50%;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  h2.section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e0e3f5;
+  }
+  h3.subsection {
+    font-size: 14px;
+    font-weight: 600;
+    color: #4a4e8c;
+    margin: 20px 0 8px;
+  }
+
+  /* ── CALLOUT BOXES ──────────────────────────────── */
+  .callout {
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 13px;
+  }
+  .callout-blue { background: #eef2ff; border-left: 4px solid #4a4e8c; }
+  .callout-green { background: #edfaf1; border-left: 4px solid #27ae60; }
+  .callout-orange { background: #fff8ee; border-left: 4px solid #e67e22; }
+  .callout-red { background: #fff0f0; border-left: 4px solid #c0392b; }
+  .callout-purple { background: #f5eeff; border-left: 4px solid #8e44ad; }
+  .callout-yellow { background: #fffde7; border-left: 4px solid #f39c12; }
+  .callout b { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  /* ── FORMULA BOXES ──────────────────────────────── */
+  .formula {
+    background: #1a1a2e;
+    color: #a8d8a8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 16px 22px;
+    border-radius: 8px;
+    margin: 14px 0;
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+  .formula .comment { color: #778899; }
+
+  /* ── TABLES ─────────────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 12.5px;
+  }
+  th {
+    background: #4a4e8c;
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #e8eaf0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8f9ff; }
+
+  /* ── BRANCH COLOR TAGS ──────────────────────────── */
+  .tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-right: 6px;
+    letter-spacing: 0.5px;
+  }
+  .tag-a { background: #dae8fc; color: #2d6a9f; }
+  .tag-b { background: #d5e8d4; color: #1e7a3c; }
+  .tag-c { background: #fff2cc; color: #9a6d00; }
+  .tag-fuse { background: #e1d5e7; color: #6c3483; }
+  .tag-out { background: #f8cecc; color: #922b21; }
+
+  /* ── ASCII DIAGRAM ──────────────────────────────── */
+  .ascii {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 8px;
+    line-height: 1.6;
+    margin: 15px 0;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* ── KEY POINT ──────────────────────────────────── */
+  .key-point {
+    background: #1a1a2e;
+    color: #f0f0ff;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin: 16px 0;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* ── METRIC CARD GRID ───────────────────────────── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 15px 0;
+  }
+  .metric-card {
+    background: #f8f9ff;
+    border: 1px solid #dde0f5;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .metric-card .name { font-weight: 700; font-size: 13px; color: #4a4e8c; margin-bottom: 4px; }
+  .metric-card .abbr { font-size: 11px; color: #888; margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
+  .metric-card .desc { font-size: 12px; color: #444; line-height: 1.5; }
+
+  /* ── PRINT STYLES ───────────────────────────────── */
+  @media print {
+    body { padding: 20px 30px; font-size: 12px; }
+    .cover { page-break-after: always; }
+    .toc { page-break-after: always; }
+    h2.section-title { page-break-after: avoid; }
+    .section { page-break-inside: avoid; }
+  }
+
+  hr.divider { border: none; border-top: 1px solid #e8eaf0; margin: 35px 0; }
+  p { margin-bottom: 10px; }
+  ul, ol { margin-left: 22px; margin-bottom: 10px; }
+  li { margin-bottom: 4px; }
+  strong { color: #1a1a2e; }
+  code { font-family: 'JetBrains Mono', monospace; background: #f0f0f8; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- COVER PAGE                                                         -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="badge">Architecture Reference Document</div>
+  <h1>CogProfile-Net v3</h1>
+  <h2>Multi-Branch Cognitive State Decoding from Consumer EEG</h2>
+  <p style="color:#555; font-size:14px; margin-top:20px;">
+    A complete technical explainer for every component of the architecture.<br/>
+    Prepared for presentation Q&amp;A, mentor review, and academic reference.
+  </p>
+  <div style="margin-top:35px; display:inline-block; background:#f8f9ff; border:1px solid #dde0f5; border-radius:10px; padding:18px 35px; text-align:left;">
+    <div style="font-size:12px; color:#555; margin-bottom:6px;"><strong>Hardware:</strong> Emotiv EPOC+ (14 channels, 128 Hz)</div>
+    <div style="font-size:12px; color:#555; margin-bottom:6px;"><strong>Dataset:</strong> 25 Subjects, 5 Cognitive Tasks, 2,908 Trials, 37,804 Windows</div>
+    <div style="font-size:12px; color:#555; margin-bottom:6px;"><strong>Baseline:</strong> LightGBM 73.34% → CogProfile-Net v2 81.99%</div>
+    <div style="font-size:12px; color:#555;"><strong>Target:</strong> CogProfile-Net v3 &gt; 86% (subject-level cross-validation)</div>
+  </div>
+  <div class="meta">September 2026 &nbsp;|&nbsp; Major Project — B.E. / B.Tech Final Year</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- TABLE OF CONTENTS                                                  -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="toc">
+  <h3>Table of Contents</h3>
+  <ol>
+    <li>The Problem We Are Solving <span>— cognitive state decoding</span></li>
+    <li>The Five Cognitive Tasks <span>— dataset overview</span></li>
+    <li>CWT — Continuous Wavelet Transform <span>— Branch A</span></li>
+    <li>Scalogram — What It Is and Why It's Better Than Spectrogram <span>— Branch A</span></li>
+    <li>Multi-Band Decomposition &amp; Band Attention Block <span>— Branch A</span></li>
+    <li>ERDS — Event-Related Desynchronization/Synchronization <span>— Branch B</span></li>
+    <li>Nonlinear Dynamic Features <span>— Branch C</span>
+      <ul style="margin-top:4px;">
+        <li>Sample Entropy (SampEn)</li>
+        <li>Higuchi Fractal Dimension (HFD)</li>
+        <li>Permutation Entropy (PermEn)</li>
+        <li>Lempel-Ziv Complexity (LZC)</li>
+      </ul>
+    </li>
+    <li>Vision Transformer (ViT) Encoder <span>— Branches A &amp; B</span></li>
+    <li>MLP Encoder <span>— Branch C</span></li>
+    <li>Cross-Attention Fusion <span>— combining all three branches</span></li>
+    <li>EDL — Evidential Deep Learning <span>— classification head</span></li>
+    <li>DEC — Deep Embedded Clustering <span>— latent space structure</span></li>
+    <li>SHAP — Electrode Attribution &amp; Explainability <span>— interpretability</span></li>
+    <li>Complete Architecture Summary &amp; Data Flow</li>
+    <li>Why This Is Novel — Key Contributions</li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 1: THE PROBLEM                                             -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">1</span>The Problem We Are Solving</h2>
+
+  <p>The human brain performs very different types of mental operations — doing mental math, reading, recognizing visual patterns, sustaining attention, or rotating shapes in your mind. Each of these operations produces a unique pattern of electrical activity measurable at the scalp using EEG (Electroencephalography).</p>
+
+  <p>The goal of this project is to <strong>automatically identify which cognitive task a person is performing</strong>, just by reading the scalp EEG signal from a consumer-grade wireless headset (Emotiv EPOC+). This is called <strong>cognitive state classification</strong>.</p>
+
+  <div class="callout callout-blue">
+    <b>Why is this hard?</b>
+    <ul>
+      <li><strong>Neural fingerprint problem:</strong> The same task produces different-looking brainwaves in different people (skull thickness, head shape, electrode impedance all change raw amplitude).</li>
+      <li><strong>Low Signal-to-Noise Ratio:</strong> Consumer EEG has far more noise than clinical-grade machines. The signal is buried.</li>
+      <li><strong>Non-stationary signals:</strong> Brainwaves change character second-by-second even within a single task trial.</li>
+      <li><strong>Multi-scale nature:</strong> Fast gamma bursts (30 Hz+) and slow delta rhythms (0.5 Hz) must be captured simultaneously.</li>
+    </ul>
+  </div>
+
+  <p>Our solution combines three complementary mathematical representations of the EEG signal — each designed to capture a specific aspect of brain activity — and fuses them using a Vision Transformer to achieve robust, uncertainty-calibrated, interpretable classification.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 2: THE FIVE COGNITIVE TASKS                                -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">2</span>The Five Cognitive Tasks</h2>
+
+  <table>
+    <tr><th>Task</th><th>What the Subject Does</th><th>Key Brain Region Involved</th><th>EEG Signature</th></tr>
+    <tr>
+      <td><strong>Mental Arithmetic</strong></td>
+      <td>Solves multi-step math problems mentally (e.g., 34 × 7 = ?)</td>
+      <td>Prefrontal Cortex (DLPFC)</td>
+      <td>Frontal theta (θ) increase, parietal alpha (α) suppression</td>
+    </tr>
+    <tr>
+      <td><strong>Pattern Recognition</strong></td>
+      <td>Identifies which shape/pattern matches a reference</td>
+      <td>Occipital &amp; Parietal Cortex</td>
+      <td>Strong alpha (α) desynchronization in occipital region</td>
+    </tr>
+    <tr>
+      <td><strong>Reading Comprehension</strong></td>
+      <td>Reads and answers comprehension questions</td>
+      <td>Left Temporal Lobe (Wernicke's area)</td>
+      <td>Beta (β) increase in language areas, temporal theta</td>
+    </tr>
+    <tr>
+      <td><strong>Sustained Attention</strong></td>
+      <td>Monitors a stream for rare target stimuli (vigilance task)</td>
+      <td>Frontal-Parietal Network</td>
+      <td>Frontal theta with alpha/beta balance modulation</td>
+    </tr>
+    <tr>
+      <td><strong>Spatial Reasoning</strong></td>
+      <td>Mentally rotates or transforms 3D objects</td>
+      <td>Right Parietal Cortex</td>
+      <td>Right hemisphere beta suppression, parietal alpha shift</td>
+    </tr>
+  </table>
+
+  <div class="callout callout-green">
+    <b>Dataset Summary</b>
+    25 subjects × ~116 trials each = <strong>2,908 total trials</strong>. Each trial is segmented into 1-second windows with 75% overlap → <strong>37,804 training windows</strong>. Hardware: Emotiv EPOC+ (14 channels, 128 Hz, wireless).
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 3: CWT                                                     -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">3</span>CWT — Continuous Wavelet Transform <span class="tag tag-a">Branch A</span></h2>
+
+  <p>The <strong>Continuous Wavelet Transform (CWT)</strong> is a mathematical operation that converts a 1D time-domain signal (like your EEG waveform) into a 2D time-frequency representation, showing how the frequency content of the signal changes over time.</p>
+
+  <h3 class="subsection">Mathematical Definition</h3>
+  <div class="formula">
+W(a, b) = (1/√|a|) × ∫ x(t) · ψ*((t − b)/a) dt
+
+Where:
+  x(t)  = the EEG signal at time t
+  ψ(t)  = the mother wavelet (we use the Morlet wavelet)
+  a     = scale parameter (inversely related to frequency — smaller a → higher frequency)
+  b     = translation parameter (time localization — where in time)
+  *     = complex conjugate
+
+The scalogram energy is: C(a, b) = |W(a, b)|²</div>
+
+  <h3 class="subsection">What is a Wavelet?</h3>
+  <p>A wavelet is a small, oscillating wave-like function that is both <em>localized in time</em> (it exists only for a short duration) and <em>localized in frequency</em> (it responds to a specific frequency band). We use the <strong>Morlet wavelet</strong>, which looks like a sine wave multiplied by a Gaussian envelope:</p>
+
+  <div class="formula">ψ(t) = exp(i·ω₀·t) × exp(−t²/2)     <span class="comment">  (complex Morlet wavelet)</span></div>
+
+  <h3 class="subsection">How the Scale Parameter Works</h3>
+  <table>
+    <tr><th>Scale (a)</th><th>Equivalent Frequency</th><th>What It Captures</th><th>EEG Band</th></tr>
+    <tr><td>Large scale</td><td>Low frequency (0.5–4 Hz)</td><td>Slow oscillations (delta)</td><td>δ delta</td></tr>
+    <tr><td>Medium-large</td><td>4–8 Hz</td><td>Frontal theta rhythms</td><td>θ theta</td></tr>
+    <tr><td>Medium</td><td>8–13 Hz</td><td>Alpha oscillations</td><td>α alpha</td></tr>
+    <tr><td>Medium-small</td><td>13–30 Hz</td><td>Beta waves (alertness)</td><td>β beta</td></tr>
+    <tr><td>Small scale</td><td>30–45 Hz</td><td>Fast gamma bursts</td><td>γ gamma</td></tr>
+  </table>
+
+  <div class="key-point">"CWT uses a variable-width window — wide for slow frequencies (good frequency resolution), narrow for fast frequencies (good time resolution). This is the fundamental advantage over STFT."</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 4: SCALOGRAM                                               -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">4</span>Scalogram — What It Is and Why It's Better <span class="tag tag-a">Branch A</span></h2>
+
+  <p>A <strong>scalogram</strong> is the 2D image produced by computing the squared magnitude of the CWT coefficients across all scales and all time points. It is a visual map of <em>where</em> in time and <em>which</em> frequency was active and <em>how strongly</em>.</p>
+
+  <div class="formula">Scalogram(a, b) = |W(a, b)|²
+
+  → x-axis: Time (b)         (when did the energy occur?)
+  → y-axis: Scale/Frequency  (which frequency?)
+  → pixel intensity: Energy  (how strong?)</div>
+
+  <h3 class="subsection">Scalogram vs Spectrogram — The Critical Difference</h3>
+
+  <table>
+    <tr><th>Property</th><th>Spectrogram (STFT)</th><th>Scalogram (CWT)</th></tr>
+    <tr>
+      <td><strong>Window type</strong></td>
+      <td>Fixed-width sliding window</td>
+      <td>Variable-width wavelet (adapts per frequency)</td>
+    </tr>
+    <tr>
+      <td><strong>Time resolution at high freq.</strong></td>
+      <td>Poor — same wide window used for all</td>
+      <td>Excellent — narrow wavelet captures fast transients precisely</td>
+    </tr>
+    <tr>
+      <td><strong>Frequency resolution at low freq.</strong></td>
+      <td>Poor — must use wide window, blurs time</td>
+      <td>Excellent — wide wavelet resolves slow rhythms precisely</td>
+    </tr>
+    <tr>
+      <td><strong>Heisenberg trade-off</strong></td>
+      <td>Fixed trade-off chosen once</td>
+      <td>Adaptive trade-off per scale (optimal at each frequency)</td>
+    </tr>
+    <tr>
+      <td><strong>Captures EEG transients</strong></td>
+      <td>Blurs them across window</td>
+      <td>Pinpoints them in time — critical for event-locked responses</td>
+    </tr>
+    <tr>
+      <td><strong>Result shape</strong></td>
+      <td>Frequency × Time (uniform grid)</td>
+      <td>Scale × Time (multi-resolution)</td>
+    </tr>
+  </table>
+
+  <div class="callout callout-blue">
+    <b>Why CWT Scalogram for EEG specifically?</b>
+    EEG is inherently <em>multi-scale</em>. A mental arithmetic trial might produce a slow frontal theta build-up (3–5 sec phenomenon) AND a fast gamma burst (20–50 ms phenomenon) at the same time. STFT cannot capture both with one window size. CWT handles this naturally — wide wavelet for theta, narrow wavelet for gamma, simultaneously.
+  </div>
+
+  <div class="callout callout-orange">
+    <b>In our architecture (Branch A):</b>
+    We compute CWT scalograms for all 14 electrodes, across all 64 frequency scales from 0.5 to 45 Hz, for each 1-second EEG window. Output shape per window: <strong>14 channels × 64 frequencies × 128 time points</strong>.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 5: MULTI-BAND & BAND ATTENTION                             -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">5</span>Multi-Band Decomposition &amp; Band Attention Block <span class="tag tag-a">Branch A</span></h2>
+
+  <h3 class="subsection">The RGB Analogy</h3>
+  <p>A colour photograph has <strong>3 channels: R, G, B</strong>. Each channel captures different information. A neural network learns relationships between channels.</p>
+  <p>We do the same with EEG frequency bands. Instead of processing all frequencies together in one blended image, we <strong>separate the CWT scalogram into 5 band-specific images</strong> and stack them as 5 channels:</p>
+
+  <div class="ascii">
+  Full Scalogram (14ch × 64freq × 128t)
+           │
+           ▼
+  ┌─────────────────────────────────────────────────┐
+  │  Slice frequency rows into 5 bands:             │
+  │                                                 │
+  │  S_δ  = rows for 0.5–4  Hz  → "Delta image"    │
+  │  S_θ  = rows for 4–8   Hz   → "Theta image"    │
+  │  S_α  = rows for 8–13  Hz   → "Alpha image"    │
+  │  S_β  = rows for 13–30 Hz   → "Beta  image"    │
+  │  S_γ  = rows for 30–45 Hz   → "Gamma image"    │
+  │                                                 │
+  │  Stack → Shape: 14ch × 5 bands × H × W         │
+  └─────────────────────────────────────────────────┘</div>
+
+  <h3 class="subsection">Band Attention Block (Squeeze-and-Excitation)</h3>
+  <p>Not all bands are equally important for every task. During mental arithmetic, theta is more important. During pattern recognition, alpha matters more. The <strong>Band Attention Block</strong> dynamically learns importance weights for each band, per-sample:</p>
+
+  <div class="formula">
+Step 1 — Global Average Pooling across each band:
+  g_k = (1/H×W) × ΣΣ S_k(i,j)     for each band k ∈ {δ,θ,α,β,γ}
+
+Step 2 — Two-layer MLP to compute attention weights:
+  w = Softmax( W₂ · ReLU( W₁ · [g_δ, g_θ, g_α, g_β, g_γ] ) )
+  → w = [w_δ, w_θ, w_α, w_β, w_γ]   (sum to 1)
+
+Step 3 — Scale each band image by its attention weight:
+  S'_k = w_k × S_k    (amplify important bands, suppress others)</div>
+
+  <div class="callout callout-green">
+    <b>Result of Band Attention:</b>
+    For a Mental Arithmetic trial, the model might learn w_θ = 0.45 (theta dominant).
+    For a Pattern Recognition trial: w_α = 0.52 (alpha dominant).
+    This is neurophysiologically correct and makes the model interpretable.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 6: ERDS                                                    -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">6</span>ERDS — Event-Related Desynchronization / Synchronization <span class="tag tag-b">Branch B</span></h2>
+
+  <h3 class="subsection">What is ERD/ERS?</h3>
+  <p><strong>Event-Related Desynchronization (ERD)</strong> is the decrease in EEG power in a frequency band that occurs when a brain region becomes active during a cognitive task. Think of it as the brain "turning off" its idle oscillations to do actual work.</p>
+  <p><strong>Event-Related Synchronization (ERS)</strong> is the opposite — an increase in power, typically indicating inhibition of a brain region or relaxation of a cognitive process.</p>
+
+  <div class="callout callout-blue">
+    <b>Simple Example:</b>
+    When you close your eyes and rest, your occipital cortex shows strong alpha waves (~10 Hz). When you open your eyes and look at a pattern, the alpha waves <em>disappear</em> — this is alpha ERD. Your visual cortex has "desynchronized" because it is now processing visual information. This alpha ERD is a highly reliable indicator of visual-cognitive engagement.
+  </div>
+
+  <h3 class="subsection">The ERDS Formula</h3>
+  <div class="formula">
+ERDS(t, f) = [ P_active(t, f)  −  P_baseline(f) ]
+             ─────────────────────────────────────  ×  100%
+                        P_baseline(f)
+
+Where:
+  P_active(t, f)  = EEG power at time t, frequency f (during the cognitive task)
+  P_baseline(f)   = Mean EEG power at frequency f during a pre-trial rest period
+  ERDS > 0        = ERS  (Synchronization: power INCREASED from baseline)
+  ERDS < 0        = ERD  (Desynchronization: power DECREASED from baseline)</div>
+
+  <h3 class="subsection">Why Not Just Use Raw STFT Spectrogram?</h3>
+  <p>Raw spectrograms show <em>absolute</em> power. Person A might naturally have 50 µV alpha power; Person B might have 15 µV. Their raw spectrograms look completely different even if they're doing the exact same task with the same level of neural engagement.</p>
+  <p>ERDS computes <em>relative change</em> from each person's own baseline. This cancels out individual anatomy differences, leaving only the cognitively meaningful change:</p>
+
+  <table>
+    <tr><th></th><th>Person A (high natural alpha)</th><th>Person B (low natural alpha)</th></tr>
+    <tr><td><strong>Baseline alpha power</strong></td><td>50 µV</td><td>15 µV</td></tr>
+    <tr><td><strong>Active alpha power (task)</strong></td><td>25 µV</td><td>7.5 µV</td></tr>
+    <tr><td><strong>Raw spectrogram</strong></td><td>Looks high (50 → 25)</td><td>Looks low (15 → 7.5)</td></tr>
+    <tr><td><strong>ERDS value</strong></td><td>−50% (50% ERD)</td><td>−50% (50% ERD)</td></tr>
+    <tr><td><strong>Conclusion</strong></td><td colspan="2">Same cognitive engagement → same ERDS → cross-subject generalization ✓</td></tr>
+  </table>
+
+  <div class="callout callout-orange">
+    <b>In our architecture (Branch B):</b>
+    For each subject, we compute per-subject baseline power from rest-state windows. For each task window, we compute ERDS at every frequency (0.5–45 Hz) and every time point. The resulting 2D ERDS image is resized to 224×224 and fed into the ViT encoder. Output latent vector: <strong>z_B ∈ ℝ¹²⁸</strong>.
+  </div>
+
+  <div class="key-point">"ERDS is what makes Branch B genuinely different from Branch A. Scalograms (Branch A) tell the model WHAT frequencies are present. ERDS (Branch B) tells the model HOW MUCH each frequency changed from that person's own norm. These are complementary, non-redundant pieces of information."</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 7: NONLINEAR DYNAMIC FEATURES                              -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">7</span>Nonlinear Dynamic Features <span class="tag tag-c">Branch C</span></h2>
+
+  <h3 class="subsection">Why Nonlinear? Why Not Just Use Spectrograms?</h3>
+  <p>The brain is a <strong>nonlinear dynamical system</strong>. Its output — the EEG signal — contains patterns of complexity, chaos, and self-similarity that linear tools like FFT and spectrograms are fundamentally blind to.</p>
+
+  <div class="callout callout-red">
+    <b>The "Identical Spectrum" Problem:</b>
+    Two EEG signals can have <em>exactly the same power spectrum</em> (same peaks at the same frequencies) yet represent completely different brain states — one genuine cognitive processing, the other random noise or an artifact. Spectrograms cannot distinguish them. Nonlinear measures can.
+  </div>
+
+  <p>Additionally, these measures are <strong>amplitude-invariant</strong> — they don't depend on the raw voltage level of the signal, only on its internal structure and patterns. This makes them highly robust across subjects.</p>
+
+  <p>We compute 4 nonlinear metrics for each of the 14 Emotiv electrodes per 1-second window → <strong>14 × 4 = 56 features total</strong>.</p>
+
+  <hr class="divider"/>
+
+  <!-- SampEn -->
+  <h3 class="subsection">7.1 Sample Entropy (SampEn)</h3>
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="name">Sample Entropy</div>
+      <div class="abbr">SampEn(m, r, N)</div>
+      <div class="desc">Measures the probability that two sequences of m consecutive data points that are similar remain similar when one more point is added.</div>
+    </div>
+    <div class="metric-card">
+      <div class="name">Range</div>
+      <div class="abbr">0 to ∞</div>
+      <div class="desc"><strong>Low SampEn</strong>: Signal is regular and repetitive (brain is idling).<br/><strong>High SampEn</strong>: Signal is complex, unpredictable — active cognitive processing.</div>
+    </div>
+  </div>
+
+  <div class="formula">
+SampEn = −ln( A / B )
+
+  B = number of template pairs of length m that are similar (within tolerance r)
+  A = number of template pairs of length m+1 that remain similar
+  → If regularity breaks down (complexity ↑), A/B becomes small → SampEn ↑</div>
+
+  <div class="callout callout-yellow">
+    <b>Cognitive meaning:</b>
+    During Mental Arithmetic, frontal electrodes show HIGH Sample Entropy — the brain is generating complex, irregular, non-repetitive activity to perform multi-step calculation. During rest, Sample Entropy is LOW — the brain cycles through predictable alpha rhythms.
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- HFD -->
+  <h3 class="subsection">7.2 Higuchi Fractal Dimension (HFD)</h3>
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="name">Higuchi Fractal Dimension</div>
+      <div class="abbr">HFD (range: 1 to 2)</div>
+      <div class="desc">Measures how "rough" or self-similar the EEG waveform is across multiple time scales. Based on the fractal geometry of the signal's time-series curve.</div>
+    </div>
+    <div class="metric-card">
+      <div class="name">Interpretation</div>
+      <div class="abbr">Value between 1.0 and 2.0</div>
+      <div class="desc"><strong>HFD ≈ 1.0</strong>: Signal is a smooth straight line (minimal complexity).<br/><strong>HFD ≈ 2.0</strong>: Signal is maximally rough/fractal — intense cognitive load.</div>
+    </div>
+  </div>
+
+  <div class="formula">
+Algorithm:
+1. Construct k new time series by sub-sampling at intervals of k, with different starting points
+2. Compute average length Lm(k) of each sub-series
+3. HFD = slope of log(Lm(k)) vs log(1/k)
+   → A steeper slope = higher fractal dimension = more complex signal</div>
+
+  <div class="callout callout-yellow">
+    <b>Cognitive meaning:</b>
+    Higuchi FD is the most widely used fractal measure in EEG research. It increases during cognitive tasks requiring integration of multiple brain regions (like Spatial Reasoning, where right parietal and frontal regions must coordinate). The SHAP paper (Lindi et al., 2026) found it to be the 3rd most important feature for MCI detection.
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- PermEn -->
+  <h3 class="subsection">7.3 Permutation Entropy (PermEn)</h3>
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="name">Permutation Entropy</div>
+      <div class="abbr">PermEn(m)</div>
+      <div class="desc">Measures the diversity of ordinal patterns (rank orders) in consecutive sub-sequences of the signal. Detects regularity in the <em>shape</em> and <em>ordering</em> of signal fluctuations.</div>
+    </div>
+    <div class="metric-card">
+      <div class="name">Range</div>
+      <div class="abbr">0 to log(m!)</div>
+      <div class="desc"><strong>Low PermEn</strong>: Same ordinal patterns repeat — regular, monotonous brain dynamics.<br/><strong>High PermEn</strong>: Many different ordinal patterns — diverse, complex neural dynamics.</div>
+    </div>
+  </div>
+
+  <div class="formula">
+Steps:
+1. Divide signal into overlapping sub-sequences of length m (embedding dimension)
+2. For each sub-sequence, determine its ordinal pattern (rank ordering of values)
+   Example: [3.1, 1.2, 2.7] → ranks [3,1,2] → pattern 312
+3. Compute probability p_π of each pattern π
+4. PermEn = −Σ p_π × log(p_π)   (Shannon entropy of the ordinal pattern distribution)</div>
+
+  <div class="callout callout-yellow">
+    <b>Cognitive meaning:</b>
+    Permutation Entropy is particularly sensitive to subtle dynamic changes in EEG that precede cognitive state transitions. It can detect when the brain is about to shift from sustained attention to mind-wandering, before it's visible in the raw frequency spectrum.
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- LZC -->
+  <h3 class="subsection">7.4 Lempel-Ziv Complexity (LZC)</h3>
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="name">Lempel-Ziv Complexity</div>
+      <div class="abbr">LZC</div>
+      <div class="desc">Measures the "algorithmic complexity" of the signal — how many distinct sub-patterns appear. Derived from data compression theory. A signal that compresses easily has low LZC.</div>
+    </div>
+    <div class="metric-card">
+      <div class="name">Range</div>
+      <div class="abbr">0.0 to 1.0 (normalized)</div>
+      <div class="desc"><strong>Low LZC</strong>: Signal has few unique patterns — repetitive/periodic (idle brain).<br/><strong>High LZC</strong>: Many unique patterns — the brain is generating novel, diverse neural configurations.</div>
+    </div>
+  </div>
+
+  <div class="formula">
+Steps:
+1. Binarize signal: convert to binary sequence using median threshold
+   → x[i] = 1 if signal[i] > median, else 0
+2. Scan left-to-right: count the number of distinct new sub-strings (patterns)
+   that appear for the first time
+3. Normalize: LZC = c / (N / log₂(N))
+   where c = count of new patterns, N = signal length</div>
+
+  <div class="callout callout-yellow">
+    <b>Cognitive meaning:</b>
+    LZC was the <strong>single most important feature</strong> identified by SHAP analysis in Lindi et al. (2026) — outranking all 77 features tested. In our project, high LZC in frontal electrodes indicates active generation of novel cognitive configurations (multi-step problem solving), while low LZC indicates cognitive automation or reduced engagement.
+  </div>
+
+  <div class="callout callout-purple">
+    <b>All 4 Nonlinear Features — Comparison Summary</b>
+    <table style="margin-top:10px;">
+      <tr><th>Feature</th><th>Measures</th><th>Amplitude-Invariant?</th><th>Computationally</th></tr>
+      <tr><td>SampEn</td><td>Predictability / irregularity</td><td>Partially</td><td>Medium</td></tr>
+      <tr><td>HFD</td><td>Fractal roughness / self-similarity</td><td>Yes</td><td>Fast</td></tr>
+      <tr><td>PermEn</td><td>Ordinal pattern diversity</td><td>Yes (rank-based)</td><td>Very Fast</td></tr>
+      <tr><td>LZC</td><td>Algorithmic pattern diversity</td><td>Yes (binary)</td><td>Fast</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 8: VIT ENCODER                                             -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">8</span>Vision Transformer (ViT) Encoder <span class="tag tag-a">Branch A</span> <span class="tag tag-b">Branch B</span></h2>
+
+  <p>A <strong>Vision Transformer (ViT)</strong> is a neural network architecture that processes images by splitting them into small patches and treating each patch as a "token" (similar to how words are tokens in language transformers). It then uses <strong>self-attention</strong> to learn long-range relationships between all patches.</p>
+
+  <h3 class="subsection">Why ViT Over CNN for EEG Scalograms?</h3>
+  <table>
+    <tr><th>Property</th><th>CNN</th><th>ViT</th></tr>
+    <tr><td><strong>Receptive field</strong></td><td>Local only (kernel-sized)</td><td>Global — every patch attends to every other patch</td></tr>
+    <tr><td><strong>Long-range dependencies</strong></td><td>Requires many layers to reach</td><td>Captured in a single attention operation</td></tr>
+    <tr><td><strong>For EEG scalograms</strong></td><td>Misses relationships between distant frequency bands</td><td>Sees connections between gamma and theta simultaneously</td></tr>
+    <tr><td><strong>Inductive bias</strong></td><td>Assumes local structure</td><td>No inductive bias — learns structure from data</td></tr>
+  </table>
+
+  <h3 class="subsection">ViT Operation (Step by Step)</h3>
+  <div class="formula">
+Input: 2D image (H × W × C)   [scalogram or ERDS map]
+
+Step 1 — Patch Extraction:
+  Divide into N non-overlapping patches of size 16×16
+  N = (H × W) / (16 × 16)   →   For 224×224: N = 196 patches
+
+Step 2 — Linear Projection (Patch Embedding):
+  Flatten each patch (16×16×C = 768-dim) and project:
+  z_i = E · flatten(patch_i)  +  positional_embedding_i
+  → tokens: z ∈ ℝ^(N × d)  where d = 768
+
+Step 3 — Multi-Head Self-Attention (MHSA):
+  For each attention head h:
+    Q_h = z W^Q_h,  K_h = z W^K_h,  V_h = z W^V_h
+    Attention_h = Softmax(Q_h K_h^T / √d_k) · V_h
+  Concatenate all heads → project → Add + LayerNorm
+
+Step 4 — Feed-Forward Network (per token):
+  FFN(z_i) = GELU(z_i W_1 + b_1) W_2 + b_2
+  → Add + LayerNorm
+
+Step 5 — Repeat steps 3-4 for L encoder blocks (L = 6 to 12)
+
+Step 6 — Global Average Pooling:
+  z_out = mean(all N token embeddings) ∈ ℝ^d
+  → This is z_A or z_B ∈ ℝ¹²⁸ (after linear projection)</div>
+
+  <div class="callout callout-blue">
+    <b>Why self-attention is powerful for scalograms:</b>
+    In a scalogram, a gamma burst at time t=0.3s and a theta suppression at t=0.5s may be causally linked (one triggers the other). CNN kernels at those two locations never "see" each other. ViT self-attention computes a relationship score between every pair of patches — it naturally captures these cross-frequency, cross-time dependencies.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 9: MLP ENCODER                                             -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">9</span>MLP Encoder <span class="tag tag-c">Branch C</span></h2>
+
+  <p>A <strong>Multi-Layer Perceptron (MLP)</strong> is a fully connected neural network. Each neuron in one layer is connected to every neuron in the next layer. It learns non-linear mappings from input to output through learned weight matrices and non-linear activation functions.</p>
+
+  <div class="formula">
+Branch C input: x_C ∈ ℝ⁵⁶  (14 electrodes × 4 nonlinear features)
+
+Layer 1:  h₁ = ReLU( W₁ · x_C + b₁ )    W₁ ∈ ℝ^(128 × 56)
+Layer 2:  h₂ = Dropout( ReLU( W₂ · h₁ + b₂ ), p=0.3 )
+                                           W₂ ∈ ℝ^(128 × 128)
+Layer 3:  z_C = W₃ · h₂ + b₃             W₃ ∈ ℝ^(64 × 128)
+
+Output:   z_C ∈ ℝ⁶⁴   (Branch C latent vector)</div>
+
+  <h3 class="subsection">Why MLP (Not ViT) for Branch C?</h3>
+  <div class="callout callout-yellow">
+    <b>Branch C input is NOT an image.</b>
+    It is 56 scalar numbers — a tabular feature vector. ViT works by splitting images into patches and finding spatial relationships. A vector of 56 numbers has no spatial structure, no "patches," no 2D layout. Feeding it into a ViT would be fundamentally wrong. An MLP is the mathematically correct choice for tabular/vector inputs.
+  </div>
+
+  <p>The MLP provides:</p>
+  <ul>
+    <li><strong>Cross-feature interactions:</strong> All 56 features interact through the dense layers (e.g., "high SampEn at AF3 combined with high LZC at F4 indicates active prefrontal coordination")</li>
+    <li><strong>Parameter efficiency:</strong> ~15,000 parameters vs. millions for a ViT — no overfitting risk on 25 subjects</li>
+    <li><strong>Clean SHAP gradients:</strong> SHAP GradientExplainer traces importance directly back to each of the 56 inputs — clean, unambiguous electrode attribution</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 10: CROSS-ATTENTION FUSION                                 -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">10</span>Cross-Attention Fusion <span class="tag tag-fuse">Fusion</span></h2>
+
+  <p>After all three branches independently encode their representations, we have three latent vectors:</p>
+  <ul>
+    <li><strong>z_A ∈ ℝ¹²⁸</strong> — absolute time-frequency structure (CWT scalogram)</li>
+    <li><strong>z_B ∈ ℝ¹²⁸</strong> — task-evoked relative change (ERDS spectrogram)</li>
+    <li><strong>z_C ∈ ℝ⁶⁴</strong> — signal complexity and chaos (nonlinear features)</li>
+  </ul>
+
+  <p>We need to combine them into a single representation that captures all three information sources. Simple concatenation would treat all branches as equally important regardless of context. Instead, we use <strong>bidirectional cross-attention</strong>.</p>
+
+  <h3 class="subsection">Bidirectional Cross-Attention (A ↔ B)</h3>
+  <div class="formula">
+Standard self-attention: a sequence attends to itself → captures internal structure
+Cross-attention:         one sequence uses another as context → captures inter-modal relationships
+
+Direction 1 (A queries B — scalogram enriched by ERDS):
+  Q_A = z_A · W_Q,   K_B = z_B · W_K,   V_B = z_B · W_V
+  Z_A→B = Softmax( Q_A · K_B^T / √d ) · V_B
+  → "What in the ERDS representation is relevant to each scalogram feature?"
+
+Direction 2 (B queries A — ERDS enriched by scalogram):
+  Q_B = z_B · W_Q,   K_A = z_A · W_K,   V_A = z_A · W_V
+  Z_B→A = Softmax( Q_B · K_A^T / √d ) · V_A
+  → "What in the scalogram is relevant to each ERDS feature?"
+
+Fusion Projection:
+  Z_fused_AB = Concat(Z_A→B, Z_B→A) · W_proj  ∈ ℝ¹²⁸
+
+Gated merge with z_C:
+  g = Sigmoid( W_g · Concat(Z_fused_AB, z_C_projected) )
+  z_fused = g ⊙ Z_fused_AB + (1−g) ⊙ z_C_projected   ∈ ℝ¹²⁸</div>
+
+  <div class="callout callout-purple">
+    <b>Why bidirectional cross-attention is better than simple concatenation:</b>
+    <br/>Simple concatenation: [z_A, z_B, z_C] → single vector, all features treated equally regardless of task.
+    <br/>Bidirectional cross-attention: each branch can highlight features in the other that are most task-relevant. For example, if the ERDS shows strong alpha ERD, the attention mechanism can amplify the alpha-band scalogram patch, creating a coherent multi-modal representation. The result is a <em>query-conditioned</em> fusion, not a blind mix.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 11: EDL                                                    -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">11</span>EDL — Evidential Deep Learning <span class="tag tag-out">Output Head</span></h2>
+
+  <h3 class="subsection">The Problem with Standard Softmax</h3>
+  <p>A conventional neural network classifier ends with a Softmax layer that outputs a probability distribution over classes. For example: [Mental Arithmetic: 0.72, Pattern: 0.12, Reading: 0.08, Attention: 0.05, Spatial: 0.03]. The model appears 72% confident.</p>
+
+  <div class="callout callout-red">
+    <b>The overconfidence problem:</b>
+    Standard Softmax produces high-confidence predictions even when it has seen something completely unlike its training data (e.g., a corrupted EEG window due to electrode disconnect). It might output [0.88, 0.06, 0.03, 0.02, 0.01] — 88% confident — even though the input is meaningless noise. In a safety-critical cognitive monitoring application, this is dangerous.
+  </div>
+
+  <h3 class="subsection">What EDL Does — The Dirichlet Distribution</h3>
+  <p>Instead of directly predicting probabilities, EDL predicts the <strong>parameters of a Dirichlet distribution</strong> over the probability simplex. The Dirichlet distribution models uncertainty about which probability distribution is correct, rather than outputting one fixed distribution.</p>
+
+  <div class="formula">
+Standard Softmax:    Model outputs p ∈ [0,1]^K  (one fixed probability vector)
+                     Uncertainty is NOT represented.
+
+EDL (Dirichlet):     Model outputs α = (α₁, α₂, α₃, α₄, α₅), αₖ > 0
+                     These are the Dirichlet concentration parameters.
+
+Mean prediction:     p̄ₖ = αₖ / S     where S = Σ αₖ  (total evidence)
+
+Uncertainty:         u = K / S
+  → S is large (lots of evidence) → u is small → model is confident
+  → S is small (little evidence)  → u is large → model is uncertain
+
+Vacuous prediction:  If the input is noise/OOD, αₖ → 1 for all k
+                     → S = K = 5 → u = 5/5 = 1.0 (maximum uncertainty)
+
+Dirichlet EDL Loss (NIG-based):
+  L = Σ αₖ(log S − log αₖ) + λ_t · KL[Dir(α̃) || Dir(1)]
+  → Balances classification accuracy with uncertainty calibration</div>
+
+  <h3 class="subsection">Practical Impact in Our System</h3>
+  <table>
+    <tr><th>Situation</th><th>Softmax Output</th><th>EDL Output</th></tr>
+    <tr><td>Clean EEG, clearly Mental Arithmetic</td><td>MA: 0.87 (overconfident?)</td><td>MA: 0.85, Uncertainty: 0.08 (calibrated)</td></tr>
+    <tr><td>Noisy EEG (electrode moved)</td><td>MA: 0.74 (falsely confident)</td><td>All tasks ~0.20, Uncertainty: 0.91 (correctly flags noise)</td></tr>
+    <tr><td>Task transition (ambiguous state)</td><td>MA: 0.51 (picks a class anyway)</td><td>MA: 0.38, Attention: 0.32, Uncertainty: 0.55 (correctly uncertain)</td></tr>
+  </table>
+
+  <div class="key-point">"EDL doesn't just say WHAT — it says HOW SURE it is. This is critical for any real-world cognitive monitoring application where acting on a wrong, overconfident prediction has consequences."</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 12: DEC                                                    -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">12</span>DEC — Deep Embedded Clustering <span class="tag tag-out">Latent Structure</span></h2>
+
+  <h3 class="subsection">What is DEC?</h3>
+  <p><strong>Deep Embedded Clustering (DEC)</strong> is a technique that simultaneously learns a deep representation (embedding) of the data AND organizes that embedding space into meaningful clusters. In our system, DEC encourages the model's internal representation to form well-separated "attractor states" — compact clusters in the latent space, one per cognitive state.</p>
+
+  <h3 class="subsection">Why Do We Need DEC If We Already Have Supervised Classification?</h3>
+  <p>Supervised cross-entropy loss only cares about correct final predictions. It doesn't care what the internal feature space looks like. Without DEC, the latent embeddings of different cognitive states might be poorly separated, scattered, and messy — making the model fragile to new subjects or noisy data.</p>
+
+  <p>DEC adds a structural constraint: <em>"The embeddings should form clean, compact clusters."</em> This improves generalization to unseen subjects and provides a principled latent space for cognitive digital twin applications.</p>
+
+  <h3 class="subsection">How DEC Works</h3>
+  <div class="formula">
+Setup:
+  K = 8 learnable cluster centroids: μ₁, μ₂, ..., μ₈  ∈ ℝ¹²⁸
+
+Step 1 — Soft Assignment (Student-t distribution):
+  Probability that embedding zᵢ belongs to cluster k:
+
+  qᵢₖ = (1 + ||zᵢ − μₖ||² / ν)^(−(ν+1)/2)
+         ─────────────────────────────────────────
+         Σⱼ (1 + ||zᵢ − μⱼ||² / ν)^(−(ν+1)/2)
+
+  ν = degrees of freedom (usually 1, making this a Cauchy distribution)
+  → qᵢₖ is high when zᵢ is close to centroid μₖ
+
+Step 2 — Target Distribution (sharpening):
+  pᵢₖ = (qᵢₖ² / Σᵢ qᵢₖ) / Σⱼ (qᵢⱼ² / Σᵢ qᵢⱼ)
+  → Amplifies high-confidence assignments, suppresses uncertain ones
+
+Step 3 — DEC Auxiliary Loss:
+  L_DEC = KL(P || Q) = Σᵢ Σₖ pᵢₖ · log(pᵢₖ / qᵢₖ)
+  → Minimizing this pushes embeddings toward their nearest centroids
+  → Results in tight, well-separated clusters
+
+Total Loss:
+  L = L_EDL  +  λ · L_DEC
+  λ is annealed from 0.0 to 0.1 over training</div>
+
+  <div class="callout callout-purple">
+    <b>Why 8 clusters for 5 classes?</b>
+    We use 8 centroids for 5 classes deliberately. Some cognitive tasks have multiple sub-modes — Mental Arithmetic can involve different strategies (approximation vs. exact computation). 8 centroids allow the model to discover data-driven sub-states. After training, we can interpret which centroids correspond to which tasks via SHAP analysis.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 13: SHAP                                                   -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">13</span>SHAP — Electrode Attribution &amp; Explainability</h2>
+
+  <h3 class="subsection">What is SHAP?</h3>
+  <p><strong>SHAP (SHapley Additive exPlanations)</strong> is an explainability framework based on game theory. It computes the contribution of each input feature to a specific model prediction, in a mathematically fair way using Shapley values.</p>
+
+  <p>A Shapley value answers: <em>"How much did Feature X contribute to this specific prediction, averaged over all possible subsets of other features?"</em></p>
+
+  <div class="formula">
+Shapley Value for feature i:
+  φᵢ = Σ_{S ⊆ F\{i}} [ |S|!(|F|−|S|−1)! / |F|! ] × [ f(S∪{i}) − f(S) ]
+
+  F = set of all features
+  S = subset of features not including i
+  f(S) = model prediction using only features in S
+  → φᵢ = average marginal contribution of feature i across all possible orderings</div>
+
+  <h3 class="subsection">How We Use SHAP in Our System</h3>
+  <p>We apply <strong>SHAP GradientExplainer</strong> on the Branch C (MLP Encoder) to identify which of the 14 electrodes, using which nonlinear metric, drive each cognitive task prediction:</p>
+
+  <div class="formula">
+Input to SHAP: x_C ∈ ℝ⁵⁶   (14 electrodes × 4 metrics)
+
+For each test sample and each class:
+  SHAP value φᵢⱼ = contribution of electrode j's metric i to predicted class
+
+Aggregate:
+  Electrode importance for class c:
+  importance(electrode j, class c) = Σᵢ |φᵢⱼ| for metric i ∈ {SampEn, HFD, PermEn, LZC}
+
+Result:
+  A 14-electrode importance map per cognitive task
+  → Visualized as topographic scalp maps</div>
+
+  <h3 class="subsection">Expected SHAP Findings (Based on Neuroscience)</h3>
+  <table>
+    <tr><th>Cognitive Task</th><th>Expected High SHAP Electrodes</th><th>Neurophysiological Reason</th></tr>
+    <tr><td>Mental Arithmetic</td><td>AF3, AF4 (frontal)</td><td>DLPFC — working memory, executive function</td></tr>
+    <tr><td>Pattern Recognition</td><td>O1, O2 (occipital)</td><td>Visual cortex — pattern matching and visual processing</td></tr>
+    <tr><td>Reading Comprehension</td><td>T7/P7, T8/P8 (temporal)</td><td>Wernicke's area — language and semantic processing</td></tr>
+    <tr><td>Sustained Attention</td><td>FC5, FC6 (frontocentral)</td><td>Frontoparietal attention network</td></tr>
+    <tr><td>Spatial Reasoning</td><td>P7, P8 (parietal)</td><td>Right parietal — spatial transformation and mental rotation</td></tr>
+  </table>
+
+  <div class="callout callout-green">
+    <b>Why SHAP matters for the conference paper:</b>
+    SHAP outputs are the "neurophysiological interpretation" section of the paper — it proves the model is learning biologically meaningful patterns, not just overfitting statistical noise. If SHAP shows frontal electrodes driving Mental Arithmetic, that validates the model. This is required for peer-review credibility.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 14: COMPLETE ARCHITECTURE SUMMARY                          -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">14</span>Complete Architecture Summary &amp; Data Flow</h2>
+
+  <div class="ascii">
+INPUT: Raw EEG Window  (14 channels × 128 samples, 1 second @ 128 Hz)
+       ─────────────────────────────┬──────────────────────────
+                    ________________|________________
+                   │                │               │
+                   ▼                ▼               ▼
+           ┌──────────────┐ ┌──────────────┐ ┌──────────────────┐
+           │   BRANCH A   │ │   BRANCH B   │ │    BRANCH C      │
+           │  (Blue)      │ │  (Green)     │ │    (Yellow)      │
+           │              │ │              │ │                  │
+           │ 5-band CWT   │ │ Per-subject  │ │ Nonlinear feats  │
+           │ scalogram    │ │ baseline     │ │ per electrode:   │
+           │ decomposition│ │ computation  │ │ SampEn, HFD,     │
+           │              │ │              │ │ PermEn, LZC      │
+           │ Stack:       │ │ ERDS(t,f) =  │ │ 14 × 4 = 56     │
+           │ 5×64×128     │ │(P_act-P_bas) │ │ features         │
+           │              │ │ /P_bas × 100 │ │                  │
+           │ Band Attn    │ │              │ │ MLP:             │
+           │ Block (SE)   │ │ Resize to    │ │ 56→128→64        │
+           │              │ │ 224×224      │ │                  │
+           │ ViT Encoder  │ │ ViT Encoder  │ │                  │
+           │ (6 blocks)   │ │ (6 blocks)   │ │                  │
+           └──────┬───────┘ └──────┬───────┘ └────────┬─────────┘
+                  │                │                   │
+                  ▼                ▼                   ▼
+            z_A ∈ ℝ¹²⁸      z_B ∈ ℝ¹²⁸         z_C ∈ ℝ⁶⁴
+                  │                │                   │
+                  │                │              SHAP Attribution
+                  │                │              (Electrode Maps)
+                  └────────┬───────┘                   │
+                           │                           │
+                           ▼                           │
+              ┌─────────────────────────┐              │
+              │  Bidirectional          │◄─────────────┘
+              │  Cross-Attention Fusion │
+              │  z_A ↔ z_B + Gate(z_C) │
+              └────────────┬────────────┘
+                           │
+                     z_fused ∈ ℝ¹²⁸
+                           │
+              ┌────────────┴────────────┐
+              │                         │
+              ▼                         ▼
+     ┌─────────────────┐       ┌─────────────────┐
+     │   EDL Head      │       │   DEC Cluster   │
+     │                 │       │                 │
+     │ Dirichlet       │       │ Student-t soft  │
+     │ α=(α₁..α₅)      │       │ assignment to   │
+     │                 │       │ 8 centroids     │
+     │ 5-class probs + │       │                 │
+     │ uncertainty u   │       │ L_DEC = KL(P‖Q) │
+     └────────┬────────┘       └────────┬────────┘
+              │                         │
+              └────────────┬────────────┘
+                           │
+                           ▼
+              ┌─────────────────────────────┐
+              │      COGNITIVE STATE        │
+              │   Mental Arithmetic         │
+              │   Pattern Recognition       │
+              │   Reading Comprehension     │
+              │   Sustained Attention       │
+              │   Spatial Reasoning         │
+              │                             │
+              │ + Uncertainty Score (EDL)   │
+              │ + Electrode SHAP Maps       │
+              └─────────────────────────────┘</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- SECTION 15: NOVELTY                                                -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2 class="section-title"><span class="section-number">15</span>Why This Is Novel — Key Contributions</h2>
+
+  <table>
+    <tr><th>#</th><th>Contribution</th><th>Novelty</th></tr>
+    <tr>
+      <td>1</td>
+      <td><strong>Tri-Branch Fusion on 14-Channel Consumer EEG</strong></td>
+      <td>All prior multi-branch ViT papers use clinical-grade 19–64 channel systems. We demonstrate that CWT + ERDS + Nonlinear fusion works on a sparse 14-channel wireless headset.</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>ERDS as Cross-Subject Normalizer</strong></td>
+      <td>We apply baseline-normalized ERDS spectrograms explicitly to address the neural fingerprint problem — not just as a feature but as a domain-adaptation mechanism.</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>EDL on Multi-Branch ViT for EEG</strong></td>
+      <td>First application of Dirichlet-based Evidential Deep Learning to a multi-branch ViT cognitive state decoder. Previous EDL papers focus on single-modality medical classification.</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><strong>Nonlinear Branch + SHAP for Electrode Attribution</strong></td>
+      <td>Combining nonlinear dynamic features with SHAP specifically for cognitive task-level electrode attribution (not clinical disease detection) is new in this domain.</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><strong>5-Class Cognitive State Dataset</strong></td>
+      <td>A synchronized, publicly-describable dataset of 25 subjects × 5 distinct validated cognitive tasks from a consumer headset — more classes than most prior EEG-BCI work.</td>
+    </tr>
+  </table>
+
+  <div class="callout callout-blue" style="margin-top:20px;">
+    <b>One-Sentence Contribution Summary (for the abstract):</b>
+    <br/><em>"We propose CogProfile-Net v3, a tri-branch Vision Transformer architecture fusing multi-band CWT scalograms, baseline-normalized ERDS spectrograms, and nonlinear dynamic complexity features with bidirectional cross-attention, Evidential Deep Learning, and SHAP electrode attribution — achieving robust, uncertainty-calibrated 5-class cognitive state recognition from a consumer-grade 14-channel EEG headset."</em>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<hr class="divider"/>
+<div style="text-align:center; font-size:11px; color:#999; padding: 20px 0 10px;">
+  CogProfile-Net v3 Architecture Reference Document &nbsp;|&nbsp; September 2026<br/>
+  Major Project — AI/ML-Based Cognitive State Decoding from Consumer EEG<br/>
+  <em>To print as PDF: Ctrl+P → Save as PDF (set margins to Minimum, enable Background Graphics)</em>
+</div>
+
+</body>
+</html>

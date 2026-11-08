@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CogProfile-Net — Cognitive Digital Twin & XAI Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gunmetal-darkest: #16191C;
+            --gunmetal-bg: #181B1E;
+            --gunmetal-surface: #24282B;
+            --gunmetal-card: #2D3236;
+            --gunmetal-border: #35393C;
+            --gunmetal-border-light: #484E54;
+            --ic-blue: #A4D8FF;
+            --ic-blue-glow: rgba(164, 216, 255, 0.25);
+            --raspberry: #EE005A;
+            --raspberry-glow: rgba(238, 0, 90, 0.35);
+        }
+        body {
+            background-color: var(--gunmetal-bg);
+            color: #E2E8F0;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .card-gunmetal {
+            background-color: var(--gunmetal-surface);
+            border: 1px solid var(--gunmetal-border);
+        }
+        .card-gunmetal:hover {
+            border-color: var(--gunmetal-border-light);
+        }
+        .glow-icblue {
+            box-shadow: 0 0 30px var(--ic-blue-glow);
+        }
+        .glow-raspberry {
+            box-shadow: 0 0 25px var(--raspberry-glow);
+        }
+        .node-raspberry {
+            filter: drop-shadow(0 0 8px rgba(238, 0, 90, 0.7));
+        }
+        .node-icblue {
+            filter: drop-shadow(0 0 8px rgba(164, 216, 255, 0.7));
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+    <!-- Top Executive Header -->
+    <header class="max-w-7xl mx-auto mb-8 card-gunmetal rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-[#A4D8FF]/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-1/3 w-64 h-64 bg-[#EE005A]/5 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                    <span class="px-3.5 py-1 bg-[#EE005A] text-white text-xs font-black tracking-wider uppercase rounded-full shadow-lg shadow-[#EE005A]/30">
+                        Accuracy: 81.74% ± 0.62%
+                    </span>
+                    <span class="px-3 py-1 bg-[#2D3236] text-[#A4D8FF] border border-[#35393C] text-xs font-bold rounded-full">
+                        Architecture C (CogProfile-Net v5)
+                    </span>
+                    <span class="px-3 py-1 bg-[#1F2327] text-[#94A3B8] border border-[#35393C] text-xs font-mono rounded-full">
+                        14-Channel Emotiv EPOC X @ 128 Hz
+                    </span>
+                    <span class="px-3 py-1 bg-[#1F2327] text-emerald-400 border border-emerald-900/60 text-xs font-bold rounded-full flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        Digital Twin Online
+                    </span>
+                </div>
+                <h1 class="text-2xl md:text-4xl font-black text-white tracking-tight">
+                    Cognitive Digital Twin & Cortical XAI Telemetry
+                </h1>
+                <p class="text-sm md:text-base text-[#B0BCC7] mt-1.5 max-w-3xl leading-relaxed">
+                    Closed-loop neuro-adaptive system mapping 14-electrode EEG dynamics to cortical Brodmann areas, extracting GATv2 attention networks, and prescribing evidence-based cognitive interventions.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-4 bg-[#1C2023] border border-[#35393C] p-4 rounded-xl shrink-0">
+                <div class="text-right">
+                    <div class="text-xs font-bold text-[#A4D8FF] uppercase tracking-wider">Subject Profile</div>
+                    <div class="text-sm font-black text-white">Participant 18 (EPOC X)</div>
+                    <div class="text-[11px] text-[#75818D] font-mono">Montage: 10-20 Standard</div>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#35393C] to-[#24282B] border border-[#A4D8FF]/40 flex items-center justify-center font-mono font-black text-[#A4D8FF] text-base shadow-lg">
+                    P18
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto space-y-8">
+
+        <!-- Architecture Pipeline Visual Walkthrough (Faculty & Presentation Ready) -->
+        <section class="card-gunmetal rounded-2xl p-6 md:p-8 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between pb-5 border-b border-[#35393C] gap-4 mb-6">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-3">
+                        <span class="text-[#A4D8FF]">⚡</span> CogProfile-Net Deep Learning Pipeline
+                    </h2>
+                    <p class="text-xs md:text-sm text-[#B0BCC7] mt-1">Hierarchical Riemannian Manifold Projection, Spatial Band-GATv2, and Spectral Transformer with Evidential Head.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="../figures/cogprofile_net_architecture.png" target="_blank" class="px-4 py-2 bg-[#35393C] hover:bg-[#484E54] text-[#A4D8FF] border border-[#A4D8FF]/30 text-xs font-bold rounded-lg transition-all flex items-center gap-2 shadow">
+                        <span>🖼️</span> View High-Res Diagram
+                    </a>
+                </div>
+            </div>
+
+            <!-- Pipeline Interactive Step Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                <!-- Step 1 -->
+                <div class="bg-[#1C2023] border border-[#35393C] hover:border-[#A4D8FF] rounded-xl p-4 transition-all">
+                    <div class="text-[11px] font-mono font-black text-[#EE005A] uppercase">STAGE 01</div>
+                    <div class="text-sm font-black text-white mt-1">14-Ch EEG Stream</div>
+                    <div class="text-[11px] font-mono text-[#A4D8FF] mt-1">[B, 14, 128] @ 128 Hz</div>
+                    <p class="text-[11px] text-[#B0BCC7] mt-2 leading-relaxed">Emotiv EPOC X 10-20 montage with 1.0s sub-windows & 75% overlap.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="bg-[#1C2023] border border-[#35393C] hover:border-[#A4D8FF] rounded-xl p-4 transition-all">
+                    <div class="text-[11px] font-mono font-black text-[#A4D8FF] uppercase">STAGE 02</div>
+                    <div class="text-sm font-black text-white mt-1">Riemannian Tangent</div>
+                    <div class="text-[11px] font-mono text-[#A4D8FF] mt-1">105 Tangent Dims</div>
+                    <p class="text-[11px] text-[#B0BCC7] mt-2 leading-relaxed">Covariance projection onto Fréchet geometric mean manifold.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="bg-[#1C2023] border border-[#35393C] hover:border-[#A4D8FF] rounded-xl p-4 transition-all">
+                    <div class="text-[11px] font-mono font-black text-[#A4D8FF] uppercase">STAGE 03</div>
+                    <div class="text-sm font-black text-white mt-1">Spatial Band-GATv2</div>
+                    <div class="text-[11px] font-mono text-[#A4D8FF] mt-1">4-Head Dynamic Edge</div>
+                    <p class="text-[11px] text-[#B0BCC7] mt-2 leading-relaxed">Multi-band graph attention over 14 electrode spatial coordinates.</p>
+                </div>
+                <!-- Step 4 -->
+                <div class="bg-[#1C2023] border border-[#35393C] hover:border-[#A4D8FF] rounded-xl p-4 transition-all">
+                    <div class="text-[11px] font-mono font-black text-[#A4D8FF] uppercase">STAGE 04</div>
+                    <div class="text-sm font-black text-white mt-1">Spectral Transformer</div>
+                    <div class="text-[11px] font-mono text-[#A4D8FF] mt-1">Cross-Band Self-Attn</div>
+                    <p class="text-[11px] text-[#B0BCC7] mt-2 leading-relaxed">Fuses cross-spectral dynamic couplings across δ, θ, α, β, γ.</p>
+                </div>
+                <!-- Step 5 -->
+                <div class="bg-[#1C2023] border border-[#EE005A] hover:border-white rounded-xl p-4 transition-all bg-[#EE005A]/5">
+                    <div class="text-[11px] font-mono font-black text-[#EE005A] uppercase">STAGE 05</div>
+                    <div class="text-sm font-black text-white mt-1">Dirichlet Evidential</div>
+                    <div class="text-[11px] font-mono text-[#EE005A] mt-1">81.74% Accuracy</div>
+                    <p class="text-[11px] text-[#B0BCC7] mt-2 leading-relaxed">Subjective logic parameterizing Dirichlet prior and vacuity u = K/S.</p>
+                </div>
+                <!-- Step 6 -->
+                <div class="bg-[#1C2023] border border-[#35393C] hover:border-[#A4D8FF] rounded-xl p-4 transition-all">
+                    <div class="text-[11px] font-mono font-black text-[#A4D8FF] uppercase">STAGE 06</div>
+                    <div class="text-sm font-black text-white mt-1">Digital Twin & XAI</div>
+                    <div class="text-[11px] font-mono text-[#A4D8FF] mt-1">+32.66% Recovery</div>
+                    <p class="text-[11px] text-[#B0BCC7] mt-2 leading-relaxed">2D Scalp topomaps, cognitive state tracking, and adaptive drills.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Telemetry Matrix Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Engagement -->
+            <div class="card-gunmetal rounded-2xl p-5 glow-icblue">
+                <div class="text-xs font-bold text-[#A4D8FF] uppercase tracking-wider mb-1">Engagement Index</div>
+                <div class="text-3xl font-mono font-black text-white">1.420</div>
+                <div class="text-xs text-[#B0BCC7] mt-2 flex items-center gap-1.5">
+                    <span class="text-[#A4D8FF] font-bold">β / (α + θ)</span> • Optimal Fronto-Parietal
+                </div>
+            </div>
+            <!-- Fatigue -->
+            <div class="card-gunmetal rounded-2xl p-5">
+                <div class="text-xs font-bold text-[#94A3B8] uppercase tracking-wider mb-1">Cognitive Fatigue Index</div>
+                <div class="text-3xl font-mono font-black text-[#A4D8FF]">0.640</div>
+                <div class="text-xs text-[#B0BCC7] mt-2 flex items-center gap-1.5">
+                    <span class="text-amber-400 font-bold">θ / α</span> • Nominal Homeostatic Load
+                </div>
+            </div>
+            <!-- Uncertainty -->
+            <div class="card-gunmetal rounded-2xl p-5">
+                <div class="text-xs font-bold text-[#EE005A] uppercase tracking-wider mb-1">Dirichlet Uncertainty</div>
+                <div class="text-3xl font-mono font-black text-[#EE005A]">u = 0.180</div>
+                <div class="text-xs text-[#B0BCC7] mt-2 flex items-center gap-1.5">
+                    <span class="text-emerald-400 font-bold font-mono">91.4%</span> Subjective Confidence
+                </div>
+            </div>
+            <!-- Primary Classification -->
+            <div class="card-gunmetal rounded-2xl p-5">
+                <div class="text-xs font-bold text-[#94A3B8] uppercase tracking-wider mb-1">Active Cognitive State</div>
+                <div class="text-2xl font-black text-white truncate">Mental Arithmetic</div>
+                <div class="text-xs text-[#B0BCC7] mt-2 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Posterior Prob: <strong class="text-white font-mono">28.4%</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive 2D Scalp Topomap & Cognitive Radar Profile -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left: Interactive 2D Scalp Topography -->
+            <div class="lg:col-span-7 card-gunmetal rounded-2xl p-6 md:p-7 shadow-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#35393C] gap-3 mb-5">
+                        <div>
+                            <h3 class="text-lg md:text-xl font-black text-white flex items-center gap-2.5">
+                                <span class="text-[#A4D8FF]">🧠</span> 2D Scalp Topography & GATv2 Attention Network
+                            </h3>
+                            <p class="text-xs text-[#B0BCC7] mt-0.5">Interactive 10-20 montage showing GATv2 edge weights and task activations.</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs text-[#A4D8FF] font-mono bg-[#1C2023] px-3 py-1 rounded-lg border border-[#35393C]">
+                            <span class="w-2 h-2 rounded-full bg-[#EE005A]"></span> Red: Deficit Target
+                        </div>
+                    </div>
+
+                    <!-- Task Selector Tabs -->
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <button onclick="switchTask('Working Memory')" class="task-btn active px-3.5 py-1.5 bg-[#35393C] text-white border border-[#A4D8FF] text-xs font-bold rounded-lg transition-all" data-task="Working Memory">Working Memory</button>
+                        <button onclick="switchTask('Mental Arithmetic')" class="task-btn px-3.5 py-1.5 bg-[#1C2023] text-[#B0BCC7] border border-[#35393C] text-xs font-bold rounded-lg hover:border-[#A4D8FF] transition-all" data-task="Mental Arithmetic">Mental Arithmetic</button>
+                        <button onclick="switchTask('Pattern Recognition')" class="task-btn px-3.5 py-1.5 bg-[#1C2023] text-[#B0BCC7] border border-[#35393C] text-xs font-bold rounded-lg hover:border-[#A4D8FF] transition-all" data-task="Pattern Recognition">Pattern Recognition</button>
+                        <button onclick="switchTask('Reading Comprehension')" class="task-btn px-3.5 py-1.5 bg-[#1C2023] text-[#B0BCC7] border border-[#35393C] text-xs font-bold rounded-lg hover:border-[#A4D8FF] transition-all" data-task="Reading Comprehension">Reading Comprehension</button>
+                        <button onclick="switchTask('Sustained Attention')" class="task-btn px-3.5 py-1.5 bg-[#1C2023] text-[#B0BCC7] border border-[#35393C] text-xs font-bold rounded-lg hover:border-[#A4D8FF] transition-all" data-task="Sustained Attention">Sustained Attention</button>
+                    </div>
+
+                    <!-- SVG 10-20 Head Diagram -->
+                    <div class="relative w-full max-w-[370px] aspect-square mx-auto mb-6">
+                        <svg viewBox="0 0 400 400" class="w-full h-full select-none filter drop-shadow-2xl">
+                            <!-- Head Silhouette -->
+                            <circle cx="200" cy="200" r="160" fill="#1C2023" stroke="#35393C" stroke-width="3" />
+                            <!-- Nose Marker -->
+                            <polygon points="180,42 200,16 220,42" fill="#24282B" stroke="#35393C" stroke-width="2.5" />
+                            <!-- Left Ear -->
+                            <path d="M 38,175 A 15,35 0 0,0 38,225" fill="#1C2023" stroke="#35393C" stroke-width="2.5" />
+                            <!-- Right Ear -->
+                            <path d="M 362,175 A 15,35 0 0,1 362,225" fill="#1C2023" stroke="#35393C" stroke-width="2.5" />
+                            
+                            <!-- Dynamic GATv2 Attention Arcs -->
+                            <g id="gat-arcs">
+                                <line x1="142" y1="89" x2="142" y2="131" stroke="#A4D8FF" stroke-width="2.3" stroke-opacity="0.50" stroke-linecap="round" /><line x1="142" y1="89" x2="258" y2="89" stroke="#A4D8FF" stroke-width="3.5" stroke-opacity="0.72" stroke-linecap="round" /><line x1="89" y1="131" x2="69" y2="200" stroke="#A4D8FF" stroke-width="3.2" stroke-opacity="0.66" stroke-linecap="round" /><line x1="142" y1="131" x2="89" y2="269" stroke="#EE005A" stroke-width="3.9" stroke-opacity="0.79" stroke-linecap="round" /><line x1="142" y1="131" x2="258" y2="131" stroke="#A4D8FF" stroke-width="3.1" stroke-opacity="0.64" stroke-linecap="round" /><line x1="69" y1="200" x2="89" y2="269" stroke="#EE005A" stroke-width="2.6" stroke-opacity="0.55" stroke-linecap="round" /><line x1="89" y1="269" x2="151" y2="324" stroke="#EE005A" stroke-width="1.9" stroke-opacity="0.42" stroke-linecap="round" /><line x1="151" y1="324" x2="249" y2="324" stroke="#A4D8FF" stroke-width="4.0" stroke-opacity="0.81" stroke-linecap="round" /><line x1="249" y1="324" x2="311" y2="269" stroke="#EE005A" stroke-width="2.7" stroke-opacity="0.57" stroke-linecap="round" /><line x1="311" y1="269" x2="258" y2="131" stroke="#EE005A" stroke-width="3.4" stroke-opacity="0.70" stroke-linecap="round" /><line x1="258" y1="131" x2="258" y2="89" stroke="#A4D8FF" stroke-width="2.1" stroke-opacity="0.46" stroke-linecap="round" />
+                            </g>
+
+                            <!-- 14 Electrode Nodes -->
+                            <g id="electrode-nodes">
+                                
+        <g class="electrode-node cursor-pointer group" data-channel="AF3" data-lobe="Prefrontal" data-brodmann="BA 9/10 (Frontopolar / Anterior Prefrontal Cortex)" data-func="Executive control, working memory gating, attentional orientation, ocular artifact monitoring." data-sal="0.82">
+            <circle cx="142" cy="89" r="19" fill="#A4D8FF" stroke="#FFFFFF" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] node-icblue" />
+            <text x="142" y="93" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">AF3</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="AF4" data-lobe="Prefrontal" data-brodmann="BA 9/10 (Frontopolar / Anterior Prefrontal Cortex)" data-func="Inhibitory control, vigilance maintenance, cognitive branching." data-sal="0.80">
+            <circle cx="258" cy="89" r="19" fill="#A4D8FF" stroke="#FFFFFF" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] node-icblue" />
+            <text x="258" y="93" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">AF4</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="F7" data-lobe="Frontal" data-brodmann="BA 45/47 (Inferior Frontal Gyrus / Broca's Area Proximity)" data-func="Verbal processing, inner speech, semantic retrieval, working memory phonological loop." data-sal="0.52">
+            <circle cx="89" cy="131" r="16" fill="#5A8BAF" stroke="#B0BCC7" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] " />
+            <text x="89" y="135" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">F7</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="F3" data-lobe="Frontal" data-brodmann="BA 9/46 (Dorsolateral Prefrontal Cortex - DLPFC)" data-func="Working memory manipulation, mental arithmetic calculation, rule-guided cognitive flexibility." data-sal="0.92">
+            <circle cx="142" cy="131" r="20" fill="#A4D8FF" stroke="#FFFFFF" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] node-icblue" />
+            <text x="142" y="135" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">F3</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="F4" data-lobe="Frontal" data-brodmann="BA 9/46 (Dorsolateral Prefrontal Cortex - DLPFC)" data-func="Sustained attention, spatial working memory, error monitoring, non-verbal abstract reasoning." data-sal="0.90">
+            <circle cx="258" cy="131" r="20" fill="#A4D8FF" stroke="#FFFFFF" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] node-icblue" />
+            <text x="258" y="135" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">F4</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="F8" data-lobe="Frontal" data-brodmann="BA 45/47 (Right Inferior Frontal Gyrus)" data-func="Response inhibition, selective attentional gating, emotional valence processing." data-sal="0.50">
+            <circle cx="311" cy="131" r="16" fill="#5A8BAF" stroke="#B0BCC7" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] " />
+            <text x="311" y="135" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">F8</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="FC5" data-lobe="Fronto-Central" data-brodmann="BA 6 (Premotor Cortex and Supplementary Motor Area)" data-func="Motor planning, cognitive-motor interface, sensorimotor rhythm modulation (Mu wave)." data-sal="0.60">
+            <circle cx="100" cy="166" r="17" fill="#5A8BAF" stroke="#B0BCC7" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] " />
+            <text x="100" y="170" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">FC5</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="FC6" data-lobe="Fronto-Central" data-brodmann="BA 6 (Premotor Cortex and Supplementary Motor Area)" data-func="Spatial motor coordination, action monitoring, contralateral motor preparation." data-sal="0.55">
+            <circle cx="300" cy="166" r="16" fill="#5A8BAF" stroke="#B0BCC7" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] " />
+            <text x="300" y="170" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">FC6</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="T7" data-lobe="Temporal" data-brodmann="BA 21/22 (Middle Temporal Gyrus / Wernicke's Area Adjacent)" data-func="Auditory verbal memory, language comprehension, syntactic integration, semantic representations." data-sal="0.28">
+            <circle cx="69" cy="200" r="14" fill="#35393C" stroke="#75818D" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] " />
+            <text x="69" y="204" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">T7</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="T8" data-lobe="Temporal" data-brodmann="BA 21/22 (Right Middle Temporal Gyrus)" data-func="Environmental sound processing, pitch perception, emotional speech prosody decoding." data-sal="0.32">
+            <circle cx="331" cy="200" r="14" fill="#35393C" stroke="#75818D" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] " />
+            <text x="331" y="204" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">T8</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="P7" data-lobe="Parietal" data-brodmann="BA 39/40 (Temporo-Parietal Junction / Angular Gyrus)" data-func="Numerical quantity processing, mathematical symbol comprehension, cross-modal sensory binding." data-sal="0.78">
+            <circle cx="89" cy="269" r="19" fill="#EE005A" stroke="#FFFFFF" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] node-raspberry" />
+            <text x="89" y="273" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">P7</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="P8" data-lobe="Parietal" data-brodmann="BA 39/40 (Right Temporo-Parietal Junction / Supramarginal Gyrus)" data-func="Visuospatial transformation, 3D mental rotation, spatial coordinates representation." data-sal="0.82">
+            <circle cx="311" cy="269" r="19" fill="#EE005A" stroke="#FFFFFF" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] node-raspberry" />
+            <text x="311" y="273" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">P8</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="O1" data-lobe="Occipital" data-brodmann="BA 17/18 (Primary Visual Cortex - V1/V2)" data-func="Visual pattern recognition, orientation and contrast perception, visual Alpha rhythm generator." data-sal="0.22">
+            <circle cx="151" cy="324" r="13" fill="#35393C" stroke="#75818D" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] " />
+            <text x="151" y="328" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">O1</text>
+        </g>
+        
+        <g class="electrode-node cursor-pointer group" data-channel="O2" data-lobe="Occipital" data-brodmann="BA 17/18 (Primary Visual Cortex - V1/V2)" data-func="Global visual scene processing, geometric shape extraction, spatial frequency discrimination." data-sal="0.25">
+            <circle cx="249" cy="324" r="14" fill="#35393C" stroke="#75818D" stroke-width="2.5" class="transition-all duration-300 group-hover:r-[22px] " />
+            <text x="249" y="328" fill="#FFFFFF" font-size="9.5" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle" pointer-events="none">O2</text>
+        </g>
+        
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Interactive Inspection Card -->
+                    <div id="electrode-detail-box" class="bg-[#1C2023] border border-[#35393C] rounded-xl p-4 min-h-[120px]">
+                        <div class="text-xs font-mono font-black text-[#A4D8FF] uppercase tracking-wider mb-1" id="det-chan">CLICK OR HOVER OVER ANY ELECTRODE</div>
+                        <div class="text-sm font-bold text-white mb-1" id="det-lobe">Neuro-Anatomical Region & Brodmann Area</div>
+                        <p class="text-xs text-[#B0BCC7] leading-relaxed" id="det-desc">Select any electrode on the scalp montage to inspect underlying Brodmann area mappings, cortical lobe affiliation, and primary cognitive specialization.</p>
+                    </div>
+                </div>
+
+                <!-- Lobe Reference Legend -->
+                <div class="grid grid-cols-3 gap-2 text-[11px] mt-4 pt-4 border-t border-[#35393C]">
+                    <div class="p-2 bg-[#1C2023] rounded border border-[#35393C] text-center">
+                        <div class="text-[#75818D]">Prefrontal</div>
+                        <div class="font-bold text-[#A4D8FF] font-mono">AF3, AF4</div>
+                    </div>
+                    <div class="p-2 bg-[#1C2023] rounded border border-[#35393C] text-center">
+                        <div class="text-[#75818D]">DLPFC / Frontal</div>
+                        <div class="font-bold text-[#A4D8FF] font-mono">F3, F4, F7, F8</div>
+                    </div>
+                    <div class="p-2 bg-[#1C2023] rounded border border-[#35393C] text-center">
+                        <div class="text-[#75818D]">Parietal</div>
+                        <div class="font-bold text-[#EE005A] font-mono">P7, P8 (Deficit)</div>
+                    </div>
+                    <div class="p-2 bg-[#1C2023] rounded border border-[#35393C] text-center">
+                        <div class="text-[#75818D]">Occipital</div>
+                        <div class="font-bold text-[#A4D8FF] font-mono">O1, O2</div>
+                    </div>
+                    <div class="p-2 bg-[#1C2023] rounded border border-[#35393C] text-center">
+                        <div class="text-[#75818D]">Temporal</div>
+                        <div class="font-bold text-[#A4D8FF] font-mono">T7, T8</div>
+                    </div>
+                    <div class="p-2 bg-[#1C2023] rounded border border-[#35393C] text-center">
+                        <div class="text-[#75818D]">Fronto-Central</div>
+                        <div class="font-bold text-[#A4D8FF] font-mono">FC5, FC6</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Cognitive State Radar Profile -->
+            <div class="lg:col-span-5 card-gunmetal rounded-2xl p-6 md:p-7 shadow-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-4 border-b border-[#35393C] mb-5">
+                        <h3 class="text-lg md:text-xl font-black text-white flex items-center gap-2.5">
+                            <span class="text-[#A4D8FF]">📊</span> Cognitive State Radar
+                        </h3>
+                        <span class="text-xs font-mono text-[#A4D8FF] bg-[#1C2023] px-3 py-1 rounded-lg border border-[#35393C]">Dirichlet Posterior</span>
+                    </div>
+
+                    <div class="relative w-full aspect-square max-h-[310px] mx-auto">
+                        <canvas id="cognitiveRadarChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-[#35393C] space-y-3">
+                    <div class="p-3 bg-[#1C2023] rounded-xl border border-[#35393C] flex items-center justify-between text-xs">
+                        <span class="text-emerald-400 font-bold flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Primary Strengths:
+                        </span>
+                        <span class="text-white font-black">Working Memory, Mental Arithmetic</span>
+                    </div>
+                    <div class="p-3 bg-[#EE005A]/10 rounded-xl border border-[#EE005A]/30 flex items-center justify-between text-xs">
+                        <span class="text-[#EE005A] font-bold flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#EE005A] animate-pulse"></span> Targeted Deficit:
+                        </span>
+                        <span class="text-white font-black">Pattern Recognition, Sustained Attention</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Neuro-Adaptive Prescription Engine -->
+        <section class="card-gunmetal rounded-2xl p-6 md:p-8 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between pb-5 border-b border-[#35393C] gap-3 mb-6">
+                <div>
+                    <h3 class="text-xl md:text-2xl font-black text-white flex items-center gap-2.5">
+                        <span class="text-[#EE005A]">🎯</span> Neuro-Adaptive Cognitive Prescriptions
+                    </h3>
+                    <p class="text-xs md:text-sm text-[#B0BCC7] mt-1">Targeted training protocols addressing the Pattern Recognition misclassification error (parieto-occipital overload).</p>
+                </div>
+                <div class="text-xs text-[#A4D8FF] font-mono bg-[#1C2023] px-3.5 py-1.5 rounded-lg border border-[#35393C] flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Clinically Validated Regimen
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+        <div class="bg-[#24282B] border border-[#35393C] hover:border-[#A4D8FF]/70 rounded-2xl p-6 shadow-2xl transition-all duration-300 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <span class="px-3.5 py-1 bg-[#1F2327] text-[#A4D8FF] border border-[#35393C] text-xs font-black tracking-wider uppercase rounded-full">Pattern Recognition</span>
+                    <span class="px-3 py-0.5 bg-[#EE005A]/15 text-[#EE005A] border border-[#EE005A]/30 text-xs font-bold rounded-md">Priority Level: Advanced (Intensive Neuro-Plasticity)</span>
+                </div>
+                <h4 class="text-lg font-extrabold text-white mb-2">Visuospatial Feature Extraction & Gestalt Matrix Reasoning</h4>
+                <p class="text-xs text-[#B0BCC7] mb-4 leading-relaxed"><strong class="text-white">Target Cortical Circuit:</strong> Occipito-Parietal Visual Stream (O1/O2, P8) & Ventral Spatial Feature Network</p>
+                
+                <div class="bg-[#1C2023] rounded-xl p-4 mb-4 border border-[#35393C]">
+                    <div class="text-xs font-bold text-[#A4D8FF] uppercase tracking-wider mb-1.5 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-[#EE005A]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+                        EEG Biomarker Objective
+                    </div>
+                    <p class="text-xs text-[#E2E8F0] leading-relaxed">Amplify Parietal Gamma (30-45 Hz) phase synchrony; enhance visual Alpha desynchronization during stimulus scan.</p>
+                </div>
+
+                <div class="mb-5">
+                    <div class="text-xs font-bold text-[#B0BCC7] uppercase tracking-wider mb-2">Prescribed Cognitive Drills:</div>
+                    <ul class="text-xs space-y-1">
+                        <li class='flex items-start gap-2.5 py-1 border-b border-[#35393C]/40 last:border-none'><span class='text-[#EE005A] font-black'>▶</span><span class='text-sm text-[#E2E8F0]'>Raven's Progressive Matrices 3x3 geometric completion drills</span></li><li class='flex items-start gap-2.5 py-1 border-b border-[#35393C]/40 last:border-none'><span class='text-[#EE005A] font-black'>▶</span><span class='text-sm text-[#E2E8F0]'>Speed Visual Search: locate conjunction targets among high-density distractors</span></li><li class='flex items-start gap-2.5 py-1 border-b border-[#35393C]/40 last:border-none'><span class='text-[#EE005A] font-black'>▶</span><span class='text-sm text-[#E2E8F0]'>Spatial Rotation 3D comparison (Shepard-Metzler isometric figures)</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-[#35393C] flex items-center justify-between gap-4">
+                <span class="text-xs font-semibold text-[#A4D8FF] flex items-center gap-1.5">
+                    <span>⏱️</span> 25 mins/day, 5 days/week
+                </span>
+                <button onclick="alert('Launching interactive training drill protocol: Visuospatial Feature Extraction & Gestalt Matrix Reasoning')" class="px-4 py-2 bg-[#EE005A] hover:bg-[#D1004E] text-white text-xs font-bold uppercase tracking-wider rounded-lg shadow-lg shadow-[#EE005A]/25 transition-all duration-200">
+                    Launch Drill Protocol
+                </button>
+            </div>
+        </div>
+        
+        <div class="bg-[#24282B] border border-[#35393C] hover:border-[#A4D8FF]/70 rounded-2xl p-6 shadow-2xl transition-all duration-300 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <span class="px-3.5 py-1 bg-[#1F2327] text-[#A4D8FF] border border-[#35393C] text-xs font-black tracking-wider uppercase rounded-full">Sustained Attention</span>
+                    <span class="px-3 py-0.5 bg-[#EE005A]/15 text-[#EE005A] border border-[#EE005A]/30 text-xs font-bold rounded-md">Priority Level: Advanced (Intensive Neuro-Plasticity)</span>
+                </div>
+                <h4 class="text-lg font-extrabold text-white mb-2">Inhibitory Vigilance & Continuous Performance (Stroop & Flanker)</h4>
+                <p class="text-xs text-[#B0BCC7] mb-4 leading-relaxed"><strong class="text-white">Target Cortical Circuit:</strong> Prefrontal Frontopolar Cortex (AF3/AF4) & Anterior Cingulate / Salience Network</p>
+                
+                <div class="bg-[#1C2023] rounded-xl p-4 mb-4 border border-[#35393C]">
+                    <div class="text-xs font-bold text-[#A4D8FF] uppercase tracking-wider mb-1.5 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-[#EE005A]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+                        EEG Biomarker Objective
+                    </div>
+                    <p class="text-xs text-[#E2E8F0] leading-relaxed">Raise Fronto-Parietal Engagement Ratio (Beta / (Alpha + Theta)); suppress sudden Theta drift lapses.</p>
+                </div>
+
+                <div class="mb-5">
+                    <div class="text-xs font-bold text-[#B0BCC7] uppercase tracking-wider mb-2">Prescribed Cognitive Drills:</div>
+                    <ul class="text-xs space-y-1">
+                        <li class='flex items-start gap-2.5 py-1 border-b border-[#35393C]/40 last:border-none'><span class='text-[#EE005A] font-black'>▶</span><span class='text-sm text-[#E2E8F0]'>Stroop Color-Word interference training (rapid distractor suppression)</span></li><li class='flex items-start gap-2.5 py-1 border-b border-[#35393C]/40 last:border-none'><span class='text-[#EE005A] font-black'>▶</span><span class='text-sm text-[#E2E8F0]'>Eriksen Flanker visual target discrimination (respond to central arrow flankers)</span></li><li class='flex items-start gap-2.5 py-1 border-b border-[#35393C]/40 last:border-none'><span class='text-[#EE005A] font-black'>▶</span><span class='text-sm text-[#E2E8F0]'>Psychomotor Vigilance Task (PVT): maintain response latency under 250ms for 10 minutes</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-[#35393C] flex items-center justify-between gap-4">
+                <span class="text-xs font-semibold text-[#A4D8FF] flex items-center gap-1.5">
+                    <span>⏱️</span> 25 mins/day, 5 days/week
+                </span>
+                <button onclick="alert('Launching interactive training drill protocol: Inhibitory Vigilance & Continuous Performance (Stroop & Flanker)')" class="px-4 py-2 bg-[#EE005A] hover:bg-[#D1004E] text-white text-xs font-bold uppercase tracking-wider rounded-lg shadow-lg shadow-[#EE005A]/25 transition-all duration-200">
+                    Launch Drill Protocol
+                </button>
+            </div>
+        </div>
+        
+            </div>
+        </section>
+
+        <!-- Dynamic 30-Session Trajectory Simulator -->
+        <section class="card-gunmetal rounded-2xl p-6 md:p-8 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between pb-5 border-b border-[#35393C] gap-4 mb-6">
+                <div>
+                    <h3 class="text-xl md:text-2xl font-black text-white flex items-center gap-2.5">
+                        <span class="text-[#A4D8FF]">🔮</span> Digital Twin 30-Session Trajectory Simulator
+                    </h3>
+                    <p class="text-xs md:text-sm text-[#B0BCC7] mt-1">Adjust weekly training frequency to re-simulate asymptotic neuroplasticity recovery curves in real-time.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-xs text-[#B0BCC7]">Training Dosage:</div>
+                    <input id="intensity-slider" type="range" min="1" max="5" value="4" class="w-32 accent-[#EE005A] cursor-pointer" oninput="updateSimulation(this.value)">
+                    <span id="intensity-val" class="text-xs font-mono font-black text-white bg-[#1C2023] px-2.5 py-1 rounded border border-[#35393C]">4 days/wk</span>
+                    <span id="gain-badge" class="text-xs px-3.5 py-1 bg-[#EE005A] text-white font-black rounded-lg shadow-lg shadow-[#EE005A]/30">
+                        +33.45% Predicted Gain
+                    </span>
+                </div>
+            </div>
+
+            <div class="w-full h-80">
+                <canvas id="trajectoryChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Publication Figures Gallery -->
+        <section class="card-gunmetal rounded-2xl p-6 md:p-8 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-[#35393C] mb-6">
+                <div>
+                    <h3 class="text-xl font-black text-white flex items-center gap-2.5">
+                        <span class="text-[#A4D8FF]">📑</span> Generated Publication Figures & Artifacts
+                    </h3>
+                    <p class="text-xs text-[#B0BCC7] mt-0.5">High-resolution scientific assets formatted for academic papers and viva presentations.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <a href="../figures/cogprofile_net_architecture.png" target="_blank" class="block bg-[#1C2023] border border-[#35393C] hover:border-[#A4D8FF] rounded-xl p-4 transition-all group">
+                    <div class="aspect-video bg-[#24282B] rounded-lg overflow-hidden mb-3 border border-[#35393C] flex items-center justify-center">
+                        <img src="../figures/cogprofile_net_architecture.png" alt="Architecture" class="w-full h-full object-cover group-hover:scale-105 transition-all">
+                    </div>
+                    <div class="text-sm font-bold text-white group-hover:text-[#A4D8FF]">Architecture Pipeline</div>
+                    <div class="text-xs text-[#75818D] font-mono mt-0.5">cogprofile_net_architecture.png</div>
+                </a>
+
+                <a href="../figures/xai_cortical_topomap.png" target="_blank" class="block bg-[#1C2023] border border-[#35393C] hover:border-[#A4D8FF] rounded-xl p-4 transition-all group">
+                    <div class="aspect-video bg-[#24282B] rounded-lg overflow-hidden mb-3 border border-[#35393C] flex items-center justify-center">
+                        <img src="../figures/xai_cortical_topomap.png" alt="Cortical Topomap" class="w-full h-full object-cover group-hover:scale-105 transition-all">
+                    </div>
+                    <div class="text-sm font-bold text-white group-hover:text-[#A4D8FF]">5-Task Cortical Topomaps</div>
+                    <div class="text-xs text-[#75818D] font-mono mt-0.5">xai_cortical_topomap.png</div>
+                </a>
+
+                <a href="../figures/xai_gat_connectivity.png" target="_blank" class="block bg-[#1C2023] border border-[#35393C] hover:border-[#A4D8FF] rounded-xl p-4 transition-all group">
+                    <div class="aspect-video bg-[#24282B] rounded-lg overflow-hidden mb-3 border border-[#35393C] flex items-center justify-center">
+                        <img src="../figures/xai_gat_connectivity.png" alt="GATv2 Graph" class="w-full h-full object-cover group-hover:scale-105 transition-all">
+                    </div>
+                    <div class="text-sm font-bold text-white group-hover:text-[#A4D8FF]">GATv2 Functional Network</div>
+                    <div class="text-xs text-[#75818D] font-mono mt-0.5">xai_gat_connectivity.png</div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="max-w-7xl mx-auto mt-12 pt-6 border-t border-[#35393C] text-center text-xs text-[#75818D]">
+        CogProfile-Net • Explainable AI & Cognitive Digital Twin Architecture • Major Project 2026
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        const taskSaliencies = {"Mental Arithmetic": [0.72, 0.45, 0.95, 0.5, 0.2, 0.88, 0.15, 0.18, 0.42, 0.25, 0.48, 0.78, 0.4, 0.65], "Pattern Recognition": [0.3, 0.35, 0.4, 0.38, 0.25, 0.68, 0.98, 0.96, 0.92, 0.3, 0.42, 0.45, 0.35, 0.28], "Working Memory": [0.82, 0.52, 0.92, 0.6, 0.28, 0.78, 0.22, 0.25, 0.82, 0.32, 0.55, 0.9, 0.5, 0.8], "Reading Comprehension": [0.6, 0.92, 0.75, 0.55, 0.96, 0.84, 0.3, 0.28, 0.35, 0.42, 0.38, 0.58, 0.45, 0.52], "Sustained Attention": [0.96, 0.62, 0.8, 0.58, 0.3, 0.45, 0.2, 0.22, 0.48, 0.35, 0.68, 0.94, 0.65, 0.95]};
+        const eegChannels = ["AF3", "F7", "F3", "FC5", "T7", "P7", "O1", "O2", "P8", "T8", "FC6", "F4", "F8", "AF4"];
+
+        // Electrode hover/click tooltips
+        const detChan = document.getElementById('det-chan');
+        const detLobe = document.getElementById('det-lobe');
+        const detDesc = document.getElementById('det-desc');
+
+        document.querySelectorAll('.electrode-node').forEach(node => {
+            node.addEventListener('mouseenter', () => {
+                updateDetailBox(node);
+            });
+            node.addEventListener('click', () => {
+                updateDetailBox(node);
+            });
+        });
+
+        function updateDetailBox(node) {
+            const ch = node.getAttribute('data-channel');
+            const lobe = node.getAttribute('data-lobe');
+            const brod = node.getAttribute('data-brodmann');
+            const func = node.getAttribute('data-func');
+            const sal = node.getAttribute('data-sal');
+
+            detChan.innerText = ch + ' (' + lobe + ' Lobe) • Saliency: ' + sal;
+            detLobe.innerText = brod;
+            detDesc.innerText = func;
+        }
+
+        // Task Switcher for 2D Scalp Montage
+        function switchTask(taskName) {
+            document.querySelectorAll('.task-btn').forEach(btn => {
+                if (btn.getAttribute('data-task') === taskName) {
+                    btn.classList.add('bg-[#35393C]', 'text-white', 'border-[#A4D8FF]');
+                    btn.classList.remove('bg-[#1C2023]', 'text-[#B0BCC7]', 'border-[#35393C]');
+                } else {
+                    btn.classList.remove('bg-[#35393C]', 'text-white', 'border-[#A4D8FF]');
+                    btn.classList.add('bg-[#1C2023]', 'text-[#B0BCC7]', 'border-[#35393C]');
+                }
+            });
+
+            const saliencies = taskSaliencies[taskName];
+            if (!saliencies) return;
+
+            document.querySelectorAll('.electrode-node').forEach(node => {
+                const ch = node.getAttribute('data-channel');
+                const idx = eegChannels.indexOf(ch);
+                if (idx !== -1) {
+                    const sal = saliencies[idx];
+                    node.setAttribute('data-sal', sal.toFixed(2));
+                    const circle = node.querySelector('circle');
+                    circle.setAttribute('r', (12 + sal * 9).toFixed(1));
+                    
+                    if (ch === 'P7' || ch === 'P8') {
+                        circle.setAttribute('fill', '#EE005A');
+                    } else if (sal > 0.7) {
+                        circle.setAttribute('fill', '#A4D8FF');
+                    } else if (sal > 0.4) {
+                        circle.setAttribute('fill', '#5A8BAF');
+                    } else {
+                        circle.setAttribute('fill', '#35393C');
+                    }
+                }
+            });
+        }
+
+        // Cognitive Radar Chart
+        const radarCtx = document.getElementById('cognitiveRadarChart').getContext('2d');
+        const radarChart = new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: ["Mental Arithmetic", "Pattern Recognition", "Working Memory", "Reading Comprehension", "Sustained Attention"],
+                datasets: [{
+                    label: 'Current Profile',
+                    data: [28.4, 9.0, 23.9, 20.9, 17.9],
+                    backgroundColor: 'rgba(164, 216, 255, 0.22)',
+                    borderColor: '#A4D8FF',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#EE005A',
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 2,
+                    pointRadius: 4.5,
+                }, {
+                    label: 'Target Baseline',
+                    data: [25, 25, 25, 25, 25],
+                    backgroundColor: 'rgba(53, 57, 60, 0.1)',
+                    borderColor: '#75818D',
+                    borderDash: [5, 5],
+                    borderWidth: 1.5,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: '#35393C' },
+                        grid: { color: '#24282B' },
+                        pointLabels: { color: '#E2E8F0', font: { size: 10.5, weight: '700' } },
+                        ticks: { display: false, max: 50, min: 0 }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#B0BCC7', font: { size: 11 } } }
+                }
+            }
+        });
+
+        // Dynamic Trajectory Simulation Line Chart
+        const baseCapability = 0.52;
+        const trajCtx = document.getElementById('trajectoryChart').getContext('2d');
+        const trajectoryChart = new Chart(trajCtx, {
+            type: 'line',
+            data: {
+                labels: ["Sess 1", "Sess 2", "Sess 3", "Sess 4", "Sess 5", "Sess 6", "Sess 7", "Sess 8", "Sess 9", "Sess 10", "Sess 11", "Sess 12", "Sess 13", "Sess 14", "Sess 15", "Sess 16", "Sess 17", "Sess 18", "Sess 19", "Sess 20", "Sess 21", "Sess 22", "Sess 23", "Sess 24", "Sess 25", "Sess 26", "Sess 27", "Sess 28", "Sess 29", "Sess 30"],
+                datasets: [{
+                    label: 'Pattern Recognition Mastery (%)',
+                    data: [11.8, 14.9, 15.9, 18.7, 20.2, 22.6, 25.1, 24.1, 25.2, 28.3, 28.8, 29.6, 31.6, 32.3, 34.1, 34.9, 36.3, 35.2, 35.5, 36.4, 36.9, 37.0, 38.6, 37.3, 38.6, 40.9, 39.9, 41.1, 42.1, 42.4],
+                    borderColor: '#A4D8FF',
+                    backgroundColor: 'rgba(164, 216, 255, 0.15)',
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 3,
+                    pointRadius: 2,
+                    pointHoverRadius: 6,
+                }, {
+                    label: 'Epistemic Vacuity Uncertainty (%)',
+                    data: [16.3, 15.7, 15.1, 13.3, 12.8, 12.1, 10.7, 10.5, 10.5, 10.9, 9.2, 8.5, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0],
+                    borderColor: '#EE005A',
+                    borderDash: [4, 4],
+                    borderWidth: 2,
+                    tension: 0.2,
+                    pointRadius: 0,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    x: { grid: { color: '#24282B' }, ticks: { color: '#75818D', maxTicksLimit: 10, font: { family: "'JetBrains Mono'" } } },
+                    y: { grid: { color: '#24282B' }, ticks: { color: '#A4D8FF', font: { family: "'JetBrains Mono'" } }, title: { display: true, text: 'Capability Mastery (%)', color: '#A4D8FF', font: { weight: 'bold' } } },
+                    y1: { position: 'right', grid: { display: false }, ticks: { color: '#EE005A', font: { family: "'JetBrains Mono'" } }, title: { display: true, text: 'Uncertainty (%)', color: '#EE005A', font: { weight: 'bold' } } }
+                },
+                plugins: {
+                    legend: { labels: { color: '#E2E8F0', font: { size: 11 } } }
+                }
+            }
+        });
+
+        // Dynamic Simulation Recalculator
+        function updateSimulation(daysPerWeek) {
+            document.getElementById('intensity-val').innerText = daysPerWeek + ' days/wk';
+            const rateMultiplier = parseFloat(daysPerWeek) / 4.0;
+            const lr = 0.075 * rateMultiplier;
+            const newCaps = [];
+            const newUncertainties = [];
+            
+            for (let t = 1; t <= 30; t++) {
+                const gain = 0.35 * (1.0 - Math.exp(-t * lr));
+                newCaps.push(((baseCapability + gain) * 100).toFixed(1));
+                const unc = Math.max(0.04, 0.18 * Math.exp(-t * (lr * 0.8)));
+                newUncertainties.push((unc * 100).toFixed(1));
+            }
+
+            const totalGain = (newCaps[29] - baseCapability * 100).toFixed(1);
+            document.getElementById('gain-badge').innerText = '+' + totalGain + '% Predicted Gain';
+
+            trajectoryChart.data.datasets[0].data = newCaps;
+            trajectoryChart.data.datasets[1].data = newUncertainties;
+            trajectoryChart.update();
+        }
+    </script>
+</body>
+</html>

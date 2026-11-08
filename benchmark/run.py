@@ -1,11 +1,12 @@
 """
-benchmark/run.py  (or run from project root as: python -m benchmark.run)
-Entry point.  Orchestrates: feature precomputation -> fold splits -> arch loop.
+benchmark/run.py  — Entry point.
+Run from project root as: python -m benchmark.run  [args]
 
-Usage:
-    python run.py
-    python run.py --archs A B --epochs 30 --folds 3
-    python run.py --data_dir /path/to/data --cache_dir /tmp/eeg_cache
+Data expected at --data_dir (default: ./data/processed/scalograms):
+  scalograms.npy    (N, 14, 64, 128)  float16  — precomputed CWT (memory-mapped)
+  windows_raw.npy   (N, 14, 128)      float32  — sub-windowed raw EEG
+  labels.npy        (N,)              int64    — class labels 0-4
+  subject_ids.npy   (N,)              str      — UUID participant IDs
 """
 import sys, os, gc, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -16,21 +17,20 @@ from pathlib import Path
 from datetime import datetime
 from sklearn.model_selection import GroupKFold
 
-from benchmark.config import get_args, N_CLASSES
-from benchmark.data.loader import load_and_subwindow
+from benchmark.config import get_args, FREQS_ASC
+from benchmark.data.loader import load_dataset
 from benchmark.data.dataset import (
     ArchADataset, ArchBDataset, ArchCDataset, ArchDDataset
 )
-from benchmark.features.scalogram  import get_scalograms, FREQS_ASC
-from benchmark.features.erds       import get_erds
-from benchmark.features.nonlinear  import get_nonlinear
+from benchmark.features.erds        import get_erds
+from benchmark.features.nonlinear   import get_nonlinear
 from benchmark.features.graph_nodes import get_node_feats
 from benchmark.features.riemannian  import get_riemannian
 from benchmark.models.arch_a import ArchA
 from benchmark.models.arch_b import ArchB
 from benchmark.models.arch_c import ArchC
 from benchmark.models.arch_d import ArchD
-from benchmark.training.trainer    import run_fold
+from benchmark.training.trainer     import run_fold
 from benchmark.training.leaderboard import save_and_print, ARCH_DESC
 
 
@@ -38,9 +38,9 @@ ARCH_MODEL = {"A": ArchA, "B": ArchB, "C": ArchC, "D": ArchD}
 
 DATASET_FACTORY = {
     "A": lambda idx, X, y, sc, **kw: ArchADataset(idx, X, y, sc),
-    "B": lambda idx, X, y, sc, **kw: ArchBDataset(idx, X, y, sc, kw["nf"], kw["nl"], kw["fa"]),
-    "C": lambda idx, X, y, sc, **kw: ArchCDataset(idx, X, y, sc, kw["nf"], kw["rf"], kw["fa"]),
-    "D": lambda idx, X, y, sc, **kw: ArchDDataset(idx, X, y, sc, kw["fa"]),
+    "B": lambda idx, X, y, sc, **kw: ArchBDataset(idx, X, y, sc, kw["nf"], kw["nl"], FREQS_ASC),
+    "C": lambda idx, X, y, sc, **kw: ArchCDataset(idx, X, y, sc, kw["nf"], kw["rf"], FREQS_ASC),
+    "D": lambda idx, X, y, sc, **kw: ArchDDataset(idx, X, y, sc, FREQS_ASC),
 }
 
 
@@ -57,30 +57,29 @@ def main():
         print(f"  GPU    : {torch.cuda.get_device_name(0)}")
         print(f"  VRAM   : {torch.cuda.get_device_properties(0).total_memory/1e9:.1f} GB")
     print(f"  Archs  : {args.archs}   Folds: {args.folds}   Epochs: {args.epochs}")
+    print(f"  Data   : {args.data_dir}")
     print(f"{'='*65}\n")
 
     Path(args.cache_dir).mkdir(parents=True, exist_ok=True)
     Path(args.out_dir).mkdir(parents=True, exist_ok=True)
 
     # ── Load data ─────────────────────────────────────────────────────────────
-    print("Loading data...")
-    X_raw, y, subj_ids = load_and_subwindow(args.data_dir)
+    print("Loading dataset ...")
+    scalograms, X_raw, y, subj_ids = load_dataset(args.data_dir)
     N = len(y)
 
-    # ── Precompute features (cached) ──────────────────────────────────────────
-    print("\nPrecomputing features...")
-    scalograms = get_scalograms(args.cache_dir, X_raw)
-    get_erds(args.cache_dir, scalograms, subj_ids)   # side-effect: writes cache
+    # ── Precompute secondary features (cached) ────────────────────────────────
+    print("\nPreparing secondary features ...")
+    get_erds(args.cache_dir, scalograms, subj_ids)
 
-    needed_b_c = any(a in args.archs for a in ["B","C"])
-    node_feats  = get_node_feats(args.cache_dir, X_raw)  if needed_b_c else None
-    nonlin_feats= get_nonlinear (args.cache_dir, X_raw)  if "B" in args.archs else None
-    riem_feats  = get_riemannian(args.cache_dir, X_raw)  if "C" in args.archs else None
+    needed_b_c  = any(a in args.archs for a in ["B","C"])
+    node_feats  = get_node_feats(args.cache_dir, X_raw)   if needed_b_c         else None
+    nonlin_feats= get_nonlinear (args.cache_dir, X_raw)   if "B" in args.archs  else None
+    riem_feats  = get_riemannian(args.cache_dir, X_raw)   if "C" in args.archs  else None
 
-    # shared kwargs for dataset factory
-    ds_kw = dict(nf=node_feats, nl=nonlin_feats, rf=riem_feats, fa=FREQS_ASC)
+    ds_kw = dict(nf=node_feats, nl=nonlin_feats, rf=riem_feats)
 
-    # ── Fold splits (GroupKFold — subjects never leak) ────────────────────────
+    # ── Fold splits (GroupKFold — no subject leakage) ─────────────────────────
     gkf    = GroupKFold(n_splits=args.folds)
     splits = []
     for trn, te in gkf.split(np.arange(N), y, groups=subj_ids):
