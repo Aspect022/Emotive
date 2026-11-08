@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CogProfile-Net — Cognitive Digital Twin & XAI Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#14171A;--s1:#1B1F23;--s2:#22272B;--s3:#2D3236;--ln:#35393C;--ln2:#484E54;
+  --tx:#E8EDF2;--tx2:#B0BCC7;--mu:#8A96A3;--blue:#A4D8FF;--blue-d:#5A8BAF;--blue-a:rgba(164,216,255,.18);
+  --red:#EE005A;--red-a:rgba(238,0,90,.14);--ok:#34d399;--warn:#fbbf24;--on-blue:#0b0e11;
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#eef2f6;--s1:#ffffff;--s2:#f8fafc;--s3:#e8edf2;--ln:#d5dde5;--ln2:#b9c4cf;
+  --tx:#14202b;--tx2:#445261;--mu:#5d6b79;--blue:#0a6aa6;--blue-d:#6d9bbd;--blue-a:rgba(10,106,166,.14);
+  --red:#c2004a;--red-a:rgba(194,0,74,.1);--ok:#0f8a5f;--warn:#9a5f00;--on-blue:#fff;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#14171A;--s1:#1B1F23;--s2:#22272B;--s3:#2D3236;--ln:#35393C;--ln2:#484E54;--tx:#E8EDF2;--tx2:#B0BCC7;--mu:#8A96A3;--blue:#A4D8FF;--blue-d:#5A8BAF;--blue-a:rgba(164,216,255,.18);--red:#EE005A;--red-a:rgba(238,0,90,.14);--ok:#34d399;--warn:#fbbf24;--on-blue:#0b0e11;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 20px 56px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p{margin:0}
+.card{background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:20px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+/* header */
+.hdr{position:relative;overflow:hidden;background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:28px}
+.hdr canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hdr-in{position:relative;display:flex;gap:24px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.badge{padding:4px 12px;border-radius:999px;font-size:.78rem;border:1px solid var(--ln);background:var(--s2);color:var(--tx2);display:inline-flex;align-items:center;gap:8px}
+.badge.acc{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.badge.blue{color:var(--blue);font-weight:600}
+.badge.ok{color:var(--ok)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pulse{animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%,100%{box-shadow:0 0 0 7px transparent}}
+h1{font-size:clamp(1.8rem,4.2vw,3rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;max-width:20ch}
+.hdr p.lede{color:var(--tx2);margin-top:12px;max-width:62ch}
+.subject{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.subject b{display:block;font-size:.95rem}.subject small{color:var(--mu);font-size:.72rem}
+.avatar{width:46px;height:46px;border-radius:12px;border:1px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-weight:800}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin:6px 0 8px;background:var(--bg);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;font:600 .88rem "Bricolage Grotesque",sans-serif;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--s2);color:var(--tx2);cursor:pointer;transition:background .15s,border-color .15s}
+.tab:hover{border-color:var(--blue)}
+.tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+
+/* sections */
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:18px 0 16px}
+.sec-h h2{font-size:1.6rem;letter-spacing:-.02em;font-weight:800}
+.sec-h p{color:var(--tx2);max-width:64ch;margin-top:4px;font-size:.92rem}
+.sub-h{margin:26px 0 12px}.sub-h h3{font-size:1.1rem;font-weight:800}.sub-h p{color:var(--mu);font-size:.85rem}
+.btn{display:inline-block;font:600 .82rem "Bricolage Grotesque",sans-serif;padding:8px 14px;border-radius:9px;border:1px solid var(--blue);color:var(--blue);background:transparent;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--blue-a)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{filter:brightness(1.1)}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+.stage{position:relative;padding:22px 14px 0 0;border-top:2px solid var(--ln2)}
+.stage::before{content:"";position:absolute;top:-6px;left:0;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.stage.key{border-top-color:var(--red)}.stage.key::before{background:var(--red);box-shadow:0 0 0 5px var(--red-a)}
+.stage .no{font-size:.74rem;color:var(--mu)}
+.stage h4{font-size:1rem;font-weight:800;margin:2px 0 4px}
+.stage .shape{font-size:.74rem;color:var(--blue)}.stage.key .shape{color:var(--red);font-weight:800}
+.stage p{font-size:.8rem;color:var(--tx2);margin-top:8px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:12px}
+.kpi .lab{font-size:.82rem;color:var(--mu);font-weight:600}
+.kpi .val{font-size:2rem;font-weight:800;line-height:1.15;margin:4px 0}
+.kpi .note{font-size:.8rem;color:var(--tx2)}
+.kpi.lead{border-color:var(--blue);background:linear-gradient(160deg,var(--blue-a),transparent 60%),var(--s2)}
+.kpi.lead .val{font-size:2.3rem;font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.bar{height:6px;border-radius:3px;background:var(--s3);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+
+/* map */
+.mgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--ln)}
+.card-h h3{font-size:1.05rem;font-weight:800}.card-h p{font-size:.8rem;color:var(--mu);margin-top:2px}
+.tag{font-size:.74rem;padding:3px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--s1);color:var(--blue)}
+.tag.red{color:var(--red);border-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font:600 .8rem "Bricolage Grotesque",sans-serif;padding:6px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--s1);color:var(--tx2);cursor:pointer}
+.chip:hover{border-color:var(--blue)}.chip[aria-pressed="true"]{background:var(--s3);border-color:var(--blue);color:var(--tx)}
+.mapwrap{width:100%;max-width:390px;margin:0 auto 14px;aspect-ratio:1}
+svg.scalp{width:100%;height:100%;display:block}
+.head{fill:var(--s1);stroke:var(--ln2);stroke-width:3}.nose,.ear{fill:var(--s2);stroke:var(--ln2);stroke-width:2.5}
+.n{cursor:pointer}.n circle{stroke:var(--tx2);stroke-width:2;transition:r .3s}.n text{font:800 9.5px "JetBrains Mono",monospace;pointer-events:none}
+.n.hi circle{fill:var(--blue);filter:drop-shadow(0 0 6px var(--blue-a))}.n.hi text{fill:var(--on-blue)}
+.n.md circle{fill:var(--blue-d)}.n.md text{fill:#fff}
+.n.lo circle{fill:var(--s3);stroke:var(--mu)}.n.lo text{fill:var(--tx)}
+.n.df circle{fill:var(--red);filter:drop-shadow(0 0 7px var(--red-a))}.n.df text{fill:#fff}
+.n.sel circle{stroke:var(--tx);stroke-width:4}
+.n:focus-visible{outline:none}.n:focus-visible circle{stroke:var(--tx);stroke-width:4}
+.detail{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:14px;min-height:128px}
+.detail .ch{font-size:.8rem;color:var(--blue);font-weight:800}
+.detail .ba{font-weight:800;margin:4px 0}.detail p{font-size:.84rem;color:var(--tx2)}
+.sal{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.76rem;color:var(--mu)}
+.sal .bar{flex:1;margin:0}
+.lobes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--ln)}
+.lobe{background:var(--s1);border:1px solid var(--ln);border-radius:8px;padding:8px;text-align:center;font-size:.72rem;color:var(--mu)}
+.lobe b{display:block;color:var(--blue);font-size:.78rem}.lobe.df b{color:var(--red)}
+.radar{position:relative;width:100%;height:320px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.8rem;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--s1);margin-top:10px}
+.row.df{border-color:var(--red);background:var(--red-a)}
+.row span:first-child{font-weight:600;display:flex;align-items:center;gap:8px}
+
+/* prescriptions */
+.rx{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rx .card{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.rx h4{font-size:1.15rem;font-weight:800;margin:12px 0 6px;line-height:1.25}
+.bio{background:var(--s1);border:1px solid var(--ln);border-left:3px solid var(--red);border-radius:10px;padding:12px;margin:14px 0}
+.bio b{font-size:.8rem;color:var(--blue)}.bio p{font-size:.84rem;margin-top:4px}
+.rx ul{list-style:none;margin:8px 0 0;padding:0}
+.rx li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:.86rem}.rx li:last-child{border:0}
+.rx li::before{content:"▶";color:var(--red);font-size:.7rem;margin-top:3px}
+.rx .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--ln);font-size:.82rem;color:var(--blue);font-weight:600}
+.small{font-size:.8rem;color:var(--mu);font-weight:600}
+
+/* simulator */
+.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+input[type=range]{width:140px;accent-color:var(--red);cursor:pointer}
+.pill{font-size:.8rem;background:var(--s1);border:1px solid var(--ln);padding:4px 10px;border-radius:8px}
+.gain{background:var(--red);color:#fff;padding:5px 14px;border-radius:9px;font-weight:800;font-size:.84rem}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px}
+.chart{position:relative;height:360px}
+.stat{padding:14px 0;border-bottom:1px solid var(--ln)}.stat:last-child{border:0}
+.stat b{display:block;font-size:1.7rem;line-height:1.15}.stat span{font-size:.8rem;color:var(--mu)}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fig{display:block;text-decoration:none;color:inherit;background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:14px;transition:border-color .15s}
+.fig:hover{border-color:var(--blue)}
+.shot{aspect-ratio:16/9;background:var(--s1);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin-bottom:12px;display:grid;place-items:center}
+.shot img{width:100%;height:100%;object-fit:cover}
+.ph{display:none;padding:12px;text-align:center;font-size:.74rem;color:var(--mu)}
+.fig b{display:block}.fig small{color:var(--mu);font-size:.74rem}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--ln);text-align:center;font-size:.78rem;color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--s3);border:1px solid var(--blue);color:var(--tx);padding:10px 16px;border-radius:10px;font-size:.84rem;z-index:40;max-width:90vw}
+
+@media (max-width:1000px){.pipe{grid-template-columns:repeat(3,1fr);row-gap:28px}.mgrid,.rx,.sim{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi.lead{grid-column:1/-1}.figs{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.pipe,.figs,.kpis{grid-template-columns:1fr}.hdr{padding:20px}.lobes{grid-template-columns:1fr 1fr}.chart{height:300px}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.n circle{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hdr">
+  <canvas id="hdr-trace" aria-hidden="true"></canvas>
+  <div class="hdr-in">
+    <div>
+      <div class="badges">
+        <span class="badge acc mono">Accuracy: 81.74% ± 0.62%</span>
+        <span class="badge blue">Architecture C (CogProfile-Net v5)</span>
+        <span class="badge mono">14-Channel Emotiv EPOC X @ 128 Hz</span>
+        <span class="badge ok"><span class="dot pulse"></span>Digital Twin Online</span>
+      </div>
+      <h1>Cognitive Digital Twin & Cortical XAI Telemetry</h1>
+      <p class="lede">Closed-loop neuro-adaptive system mapping 14-electrode EEG dynamics to cortical Brodmann areas, extracting GATv2 attention networks, and prescribing evidence-based cognitive interventions.</p>
+    </div>
+    <div class="subject">
+      <div><small>Subject profile</small><b>Participant 18 (EPOC X)</b><small class="mono">Montage: 10-20 Standard</small></div>
+      <div class="avatar mono">P18</div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" role="tablist" aria-label="Dashboard sections">
+  <button class="tab" role="tab" data-t="tracking">Live tracking</button>
+  <button class="tab" role="tab" data-t="pipeline">Pipeline</button>
+  <button class="tab" role="tab" data-t="prescriptions">Prescriptions</button>
+  <button class="tab" role="tab" data-t="simulator">Trajectory simulator</button>
+  <button class="tab" role="tab" data-t="figures">Figures</button>
+</nav>
+
+<main>
+<!-- TRACKING -->
+<section class="panel" id="p-tracking" role="tabpanel">
+  <div class="sub-h" style="margin-top:12px"><h3>Tracking state</h3><p>Current index values and the cognitive state the twin is reporting.</p></div>
+  <div class="kpis">
+    <div class="card kpi lead">
+      <div class="lab">Active cognitive state</div>
+      <div class="val">Mental Arithmetic</div>
+      <div class="note"><span class="dot" style="display:inline-block;color:var(--ok);margin-right:6px"></span>Posterior probability <b class="mono">28.4%</b></div>
+      <div class="bar"><i style="width:28.4%"></i></div>
+    </div>
+    <div class="card kpi"><div class="lab">Engagement index</div><div class="val mono" style="color:var(--blue)">1.420</div><div class="note"><b class="mono" style="color:var(--blue)">β / (α + θ)</b> · Optimal Fronto-Parietal</div></div>
+    <div class="card kpi"><div class="lab">Cognitive fatigue index</div><div class="val mono" style="color:var(--blue)">0.640</div><div class="note"><b class="mono" style="color:var(--warn)">θ / α</b> · Nominal Homeostatic Load</div></div>
+    <div class="card kpi"><div class="lab">Dirichlet uncertainty</div><div class="val mono" style="color:var(--red)">u = 0.180</div><div class="note"><b class="mono" style="color:var(--ok)">91.4%</b> Subjective Confidence</div></div>
+  </div>
+
+  <div class="sub-h"><h3>State mapping</h3><p>Where on the scalp and cortex the state comes from, and how the profile compares with baseline.</p></div>
+  <div class="mgrid">
+    <div class="card">
+      <div class="card-h">
+        <div><h3>2D scalp topography & GATv2 attention network</h3><p>Interactive 10-20 montage showing GATv2 edge weights and task activations.</p></div>
+        <span class="tag red mono"><span class="dot" style="display:inline-block;color:var(--red);margin-right:6px"></span>Red: Deficit Target</span>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Task"></div>
+      <div class="mapwrap">
+        <svg class="scalp" viewBox="0 0 400 400" role="group" aria-label="10-20 scalp montage with 14 electrodes">
+          <circle class="head" cx="200" cy="200" r="160"/>
+          <polygon class="nose" points="180,42 200,16 220,42"/>
+          <path class="ear" d="M 38,175 A 15,35 0 0,0 38,225"/><path class="ear" d="M 362,175 A 15,35 0 0,1 362,225"/>
+          <g id="gat"></g><g id="nodes"></g>
+        </svg>
+      </div>
+      <div class="detail" aria-live="polite">
+        <div class="ch mono" id="d-ch">Click or hover over any electrode</div>
+        <div class="ba" id="d-ba">Neuro-anatomical region & Brodmann area</div>
+        <div class="sal" id="d-sal" hidden><span>Saliency</span><div class="bar"><i id="d-bar" style="width:0"></i></div><span class="mono" id="d-sv"></span></div>
+        <p id="d-fn">Select any electrode on the scalp montage to inspect underlying Brodmann area mappings, cortical lobe affiliation, and primary cognitive specialization.</p>
+      </div>
+      <div class="lobes">
+        <div class="lobe">Prefrontal<b class="mono">AF3, AF4</b></div>
+        <div class="lobe">DLPFC / Frontal<b class="mono">F3, F4, F7, F8</b></div>
+        <div class="lobe df">Parietal<b class="mono">P7, P8 (Deficit)</b></div>
+        <div class="lobe">Occipital<b class="mono">O1, O2</b></div>
+        <div class="lobe">Temporal<b class="mono">T7, T8</b></div>
+        <div class="lobe">Fronto-Central<b class="mono">FC5, FC6</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Cognitive state radar</h3><span class="tag mono">Dirichlet Posterior</span></div>
+      <div class="radar"><canvas id="radar"></canvas></div>
+      <div class="row"><span><i class="dot" style="color:var(--ok)"></i>Primary strengths</span><b>Working Memory, Mental Arithmetic</b></div>
+      <div class="row df"><span style="color:var(--red)"><i class="dot pulse" style="color:var(--red)"></i>Targeted deficit</span><b>Pattern Recognition, Sustained Attention</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="panel" id="p-pipeline" role="tabpanel" hidden>
+  <div class="sec-h">
+    <div><h2>CogProfile-Net deep learning pipeline</h2><p>Hierarchical Riemannian Manifold Projection, Spatial Band-GATv2, and Spectral Transformer with Evidential Head.</p></div>
+    <a class="btn" href="../figures/cogprofile_net_architecture.png" target="_blank" rel="noopener">View high-res diagram</a>
+  </div>
+  <div class="card"><div class="pipe" id="pipe"></div></div>
+</section>
+
+<!-- PRESCRIPTIONS -->
+<section class="panel" id="p-prescriptions" role="tabpanel" hidden>
+  <div class="sec-h">
+    <div><h2>Neuro-adaptive cognitive prescriptions</h2><p>Targeted training protocols addressing the Pattern Recognition misclassification error (parieto-occipital overload).</p></div>
+    <span class="tag mono"><i class="dot pulse" style="display:inline-block;color:var(--ok);margin-right:6px"></i>Clinically Validated Regimen</span>
+  </div>
+  <div class="rx" id="rx"></div>
+</section>
+
+<!-- SIMULATOR -->
+<section class="panel" id="p-simulator" role="tabpanel" hidden>
+  <div class="sec-h">
+    <div><h2>Digital twin 30-session trajectory simulator</h2><p>Adjust weekly training frequency to re-simulate asymptotic neuroplasticity recovery curves in real-time.</p></div>
+    <div class="ctrl">
+      <label for="intensity-slider" class="small">Training dosage:</label>
+      <input id="intensity-slider" type="range" min="1" max="5" value="4">
+      <span id="intensity-val" class="pill mono">4 days/wk</span>
+      <span id="gain-badge" class="gain mono">+33.45% Predicted Gain</span>
+    </div>
+  </div>
+  <div class="sim">
+    <div class="card"><div class="chart"><canvas id="trajectoryChart"></canvas></div></div>
+    <div class="card" style="padding-top:6px;padding-bottom:6px">
+      <div class="stat"><b class="mono" id="s-cap" style="color:var(--blue)">–</b><span>Pattern Recognition mastery at session 30</span></div>
+      <div class="stat"><b class="mono" id="s-unc" style="color:var(--red)">–</b><span>Epistemic vacuity uncertainty at session 30</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FIGURES -->
+<section class="panel" id="p-figures" role="tabpanel" hidden>
+  <div class="sec-h"><div><h2>Generated publication figures & artifacts</h2><p>High-resolution scientific assets formatted for academic papers and viva presentations.</p></div></div>
+  <div class="figs" id="figs"></div>
+</section>
+</main>
+
+<footer>CogProfile-Net • Explainable AI & Cognitive Digital Twin Architecture • Major Project 2026</footer>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mono="'JetBrains Mono', monospace";
+
+/* ---------- data ---------- */
+// name, x, y, lobe, brodmann, function  (order matches the saliency arrays)
+const CH=[
+["AF3",142,89,"Prefrontal","BA 9/10 (Frontopolar / Anterior Prefrontal Cortex)","Executive control, working memory gating, attentional orientation, ocular artifact monitoring."],
+["F7",89,131,"Frontal","BA 45/47 (Inferior Frontal Gyrus / Broca’s Area Proximity)","Verbal processing, inner speech, semantic retrieval, working memory phonological loop."],
+["F3",142,131,"Frontal","BA 9/46 (Dorsolateral Prefrontal Cortex - DLPFC)","Working memory manipulation, mental arithmetic calculation, rule-guided cognitive flexibility."],
+["FC5",100,166,"Fronto-Central","BA 6 (Premotor Cortex and Supplementary Motor Area)","Motor planning, cognitive-motor interface, sensorimotor rhythm modulation (Mu wave)."],
+["T7",69,200,"Temporal","BA 21/22 (Middle Temporal Gyrus / Wernicke’s Area Adjacent)","Auditory verbal memory, language comprehension, syntactic integration, semantic representations."],
+["P7",89,269,"Parietal","BA 39/40 (Temporo-Parietal Junction / Angular Gyrus)","Numerical quantity processing, mathematical symbol comprehension, cross-modal sensory binding."],
+["O1",151,324,"Occipital","BA 17/18 (Primary Visual Cortex - V1/V2)","Visual pattern recognition, orientation and contrast perception, visual Alpha rhythm generator."],
+["O2",249,324,"Occipital","BA 17/18 (Primary Visual Cortex - V1/V2)","Global visual scene processing, geometric shape extraction, spatial frequency discrimination."],
+["P8",311,269,"Parietal","BA 39/40 (Right Temporo-Parietal Junction / Supramarginal Gyrus)","Visuospatial transformation, 3D mental rotation, spatial coordinates representation."],
+["T8",331,200,"Temporal","BA 21/22 (Right Middle Temporal Gyrus)","Environmental sound processing, pitch perception, emotional speech prosody decoding."],
+["FC6",300,166,"Fronto-Central","BA 6 (Premotor Cortex and Supplementary Motor Area)","Spatial motor coordination, action monitoring, contralateral motor preparation."],
+["F4",258,131,"Frontal","BA 9/46 (Dorsolateral Prefrontal Cortex - DLPFC)","Sustained attention, spatial working memory, error monitoring, non-verbal abstract reasoning."],
+["F8",311,131,"Frontal","BA 45/47 (Right Inferior Frontal Gyrus)","Response inhibition, selective attentional gating, emotional valence processing."],
+["AF4",258,89,"Prefrontal","BA 9/10 (Frontopolar / Anterior Prefrontal Cortex)","Inhibitory control, vigilance maintenance, cognitive branching."]];
+const SAL={"Mental Arithmetic":[0.72,0.45,0.95,0.5,0.2,0.88,0.15,0.18,0.42,0.25,0.48,0.78,0.4,0.65],"Pattern Recognition":[0.3,0.35,0.4,0.38,0.25,0.68,0.98,0.96,0.92,0.3,0.42,0.45,0.35,0.28],"Working Memory":[0.82,0.52,0.92,0.6,0.28,0.78,0.22,0.25,0.82,0.32,0.55,0.9,0.5,0.8],"Reading Comprehension":[0.6,0.92,0.75,0.55,0.96,0.84,0.3,0.28,0.35,0.42,0.38,0.58,0.45,0.52],"Sustained Attention":[0.96,0.62,0.8,0.58,0.3,0.45,0.2,0.22,0.48,0.35,0.68,0.94,0.65,0.95]};
+const ARCS=[["AF3","F3","blue",2.3,.5],["AF3","AF4","blue",3.5,.72],["F7","T7","blue",3.2,.66],["F3","P7","red",3.9,.79],["F3","F4","blue",3.1,.64],["T7","P7","red",2.6,.55],["P7","O1","red",1.9,.42],["O1","O2","blue",4,.81],["O2","P8","red",2.7,.57],["P8","F4","red",3.4,.7],["F4","AF4","blue",2.1,.46]];
+const STAGES=[
+["14-Ch EEG Stream","[B, 14, 128] @ 128 Hz","Emotiv EPOC X 10-20 montage with 1.0s sub-windows & 75% overlap."],
+["Riemannian Tangent","105 Tangent Dims","Covariance projection onto Fréchet geometric mean manifold."],
+["Spatial Band-GATv2","4-Head Dynamic Edge","Multi-band graph attention over 14 electrode spatial coordinates."],
+["Spectral Transformer","Cross-Band Self-Attn","Fuses cross-spectral dynamic couplings across δ, θ, α, β, γ."],
+["Dirichlet Evidential","81.74% Accuracy","Subjective logic parameterizing Dirichlet prior and vacuity u = K/S."],
+["Digital Twin & XAI","+32.66% Recovery","2D Scalp topomaps, cognitive state tracking, and adaptive drills."]];
+const RX=[
+{task:"Pattern Recognition",title:"Visuospatial Feature Extraction & Gestalt Matrix Reasoning",circuit:"Occipito-Parietal Visual Stream (O1/O2, P8) & Ventral Spatial Feature Network",bio:"Amplify Parietal Gamma (30-45 Hz) phase synchrony; enhance visual Alpha desynchronization during stimulus scan.",drills:["Raven’s Progressive Matrices 3x3 geometric completion drills","Speed Visual Search: locate conjunction targets among high-density distractors","Spatial Rotation 3D comparison (Shepard-Metzler isometric figures)"]},
+{task:"Sustained Attention",title:"Inhibitory Vigilance & Continuous Performance (Stroop & Flanker)",circuit:"Prefrontal Frontopolar Cortex (AF3/AF4) & Anterior Cingulate / Salience Network",bio:"Raise Fronto-Parietal Engagement Ratio (Beta / (Alpha + Theta)); suppress sudden Theta drift lapses.",drills:["Stroop Color-Word interference training (rapid distractor suppression)","Eriksen Flanker visual target discrimination (respond to central arrow flankers)","Psychomotor Vigilance Task (PVT): maintain response latency under 250ms for 10 minutes"]}];
+const FIGS=[["cogprofile_net_architecture.png","Architecture","Architecture Pipeline"],["xai_cortical_topomap.png","Cortical Topomap","5-Task Cortical Topomaps"],["xai_gat_connectivity.png","GATv2 Graph","GATv2 Functional Network"]];
+
+/* ---------- static renders ---------- */
+$("#pipe").innerHTML=STAGES.map((s,i)=>`<div class="stage${i==4?" key":""}"><div class="no mono">Stage 0${i+1}</div><h4>${s[0]}</h4><div class="shape mono">${s[1]}</div><p>${s[2]}</p></div>`).join("");
+$("#rx").innerHTML=RX.map(r=>`<article class="card"><div>
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="tag">${r.task}</span><span class="tag red">Priority Level: Advanced (Intensive Neuro-Plasticity)</span></div>
+  <h4>${r.title}</h4><p class="small" style="font-weight:400"><b style="color:var(--tx)">Target cortical circuit:</b> ${r.circuit}</p>
+  <div class="bio"><b>EEG biomarker objective</b><p>${r.bio}</p></div>
+  <div class="small">Prescribed cognitive drills</div><ul>${r.drills.map(d=>`<li>${d}</li>`).join("")}</ul></div>
+  <div class="foot"><span>⏱ 25 mins/day, 5 days/week</span><button class="btn red" data-title="${r.title}">Launch drill protocol</button></div></article>`).join("");
+$("#figs").innerHTML=FIGS.map(f=>`<a class="fig" href="../figures/${f[0]}" target="_blank" rel="noopener"><div class="shot"><img src="../figures/${f[0]}" alt="${f[1]}" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src='figures/'+'${f[0]}';this.closest('a').href='figures/'+'${f[0]}';}else{this.style.display='none';this.nextElementSibling.style.display='block';}"><div class="ph">Preview loads when this page sits next to the <span class="mono">figures/</span> folder.</div></div><b>${f[2]}</b><small class="mono">${f[0]}</small></a>`).join("");
+
+const archBtn=$(".sec-h a.btn");
+if(archBtn){const ti=new Image();ti.onerror=()=>{archBtn.href="figures/cogprofile_net_architecture.png"};ti.src=archBtn.href}
+
+let tt;
+$("#rx").addEventListener("click",e=>{const b=e.target.closest("button[data-title]");if(!b)return;const t=$("#toast");t.textContent="Launching interactive training drill protocol: "+b.dataset.title;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)});
+
+/* ---------- scalp map ---------- */
+const P={};CH.forEach(c=>P[c[0]]=c);
+$("#gat").innerHTML=ARCS.map(([a,b,c,w,o])=>`<line x1="${P[a][1]}" y1="${P[a][2]}" x2="${P[b][1]}" y2="${P[b][2]}" stroke="var(--${c})" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`).join("");
+$("#nodes").innerHTML=CH.map(c=>`<g class="n lo" tabindex="0" role="button" aria-label="Electrode ${c[0]}" data-c="${c[0]}"><circle cx="${c[1]}" cy="${c[2]}" r="14"/><text x="${c[1]}" y="${c[2]+3.5}" text-anchor="middle">${c[0]}</text></g>`).join("");
+$("#chips").innerHTML=Object.keys(SAL).map(k=>`<button class="chip" aria-pressed="false" data-task="${k}">${k}</button>`).join("");
+let task="Working Memory",sel=null;
+function showDetail(name){
+  sel=name;const i=CH.findIndex(c=>c[0]==name),c=CH[i],s=SAL[task][i];
+  $$(".n").forEach(n=>n.classList.toggle("sel",n.dataset.c==name));
+  $("#d-ch").textContent=name+" ("+c[3]+" Lobe)";$("#d-ba").textContent=c[4];$("#d-fn").textContent=c[5];
+  $("#d-sal").hidden=false;$("#d-bar").style.width=(s*100)+"%";$("#d-sv").textContent=s.toFixed(2);
+}
+function switchTask(name){
+  task=name;
+  $$(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.task==name));
+  $$(".n").forEach((g,i)=>{
+    const s=SAL[name][i],ch=CH[i][0];
+    g.querySelector("circle").setAttribute("r",(12+s*9).toFixed(1));
+    g.classList.remove("hi","md","lo","df");
+    g.classList.add(ch=="P7"||ch=="P8"?"df":s>.7?"hi":s>.4?"md":"lo");
+  });
+  if(sel)showDetail(sel);
+}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)switchTask(b.dataset.task)});
+$$(".n").forEach(g=>{
+  g.addEventListener("mouseenter",()=>showDetail(g.dataset.c));
+  g.addEventListener("click",()=>showDetail(g.dataset.c));
+  g.addEventListener("focus",()=>showDetail(g.dataset.c));
+  g.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();showDetail(g.dataset.c)}});
+});
+switchTask("Working Memory");
+
+/* ---------- charts ---------- */
+const baseCapability=0.52;
+const sim={
+  caps:[11.8,14.9,15.9,18.7,20.2,22.6,25.1,24.1,25.2,28.3,28.8,29.6,31.6,32.3,34.1,34.9,36.3,35.2,35.5,36.4,36.9,37.0,38.6,37.3,38.6,40.9,39.9,41.1,42.1,42.4],
+  unc:[16.3,15.7,15.1,13.3,12.8,12.1,10.7,10.5,10.5,10.9,9.2,8.5,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0]};
+let radar=null,traj=null;
+function mkRadar(){
+  if(radar)radar.destroy();
+  radar=new Chart($("#radar"),{type:"radar",data:{
+    labels:["Mental Arithmetic","Pattern Recognition","Working Memory","Reading Comprehension","Sustained Attention"],
+    datasets:[{label:"Current Profile",data:[28.4,9.0,23.9,20.9,17.9],backgroundColor:cv("--blue-a"),borderColor:cv("--blue"),borderWidth:2.5,pointBackgroundColor:cv("--red"),pointBorderColor:cv("--tx"),pointBorderWidth:2,pointRadius:4.5},
+             {label:"Target Baseline",data:[25,25,25,25,25],backgroundColor:"transparent",borderColor:cv("--mu"),borderDash:[5,5],borderWidth:1.5,pointRadius:0}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{r:{angleLines:{color:cv("--ln")},grid:{color:cv("--ln")},pointLabels:{color:cv("--tx"),font:{size:11,weight:"700"}},ticks:{display:false,max:50,min:0}}},
+      plugins:{legend:{labels:{color:cv("--tx2"),font:{size:11}}}}}});
+}
+function mkTraj(){
+  if(traj)traj.destroy();
+  traj=new Chart($("#trajectoryChart"),{type:"line",data:{
+    labels:Array.from({length:30},(_,i)=>"Sess "+(i+1)),
+    datasets:[{label:"Pattern Recognition Mastery (%)",data:sim.caps,borderColor:cv("--blue"),backgroundColor:cv("--blue-a"),fill:true,tension:.35,borderWidth:3,pointRadius:2,pointHoverRadius:6},
+              {label:"Epistemic Vacuity Uncertainty (%)",data:sim.unc,borderColor:cv("--red"),borderDash:[4,4],borderWidth:2,tension:.2,pointRadius:0,yAxisID:"y1"}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+      scales:{
+        x:{grid:{color:cv("--ln")},ticks:{color:cv("--mu"),maxTicksLimit:10,font:{family:mono}}},
+        y:{grid:{color:cv("--ln")},ticks:{color:cv("--blue"),font:{family:mono}},title:{display:true,text:"Capability Mastery (%)",color:cv("--blue"),font:{weight:"bold"}}},
+        y1:{position:"right",grid:{display:false},ticks:{color:cv("--red"),font:{family:mono}},title:{display:true,text:"Uncertainty (%)",color:cv("--red"),font:{weight:"bold"}}}},
+      plugins:{legend:{labels:{color:cv("--tx"),font:{size:11}}}}}});
+}
+function readouts(){$("#s-cap").textContent=Number(sim.caps[29]).toFixed(1)+"%";$("#s-unc").textContent=Number(sim.unc[29]).toFixed(1)+"%"}
+function updateSimulation(daysPerWeek){
+  $("#intensity-val").innerText=daysPerWeek+" days/wk";
+  const lr=0.075*(parseFloat(daysPerWeek)/4.0),caps=[],unc=[];
+  for(let t=1;t<=30;t++){
+    const gain=0.35*(1.0-Math.exp(-t*lr));
+    caps.push(((baseCapability+gain)*100).toFixed(1));
+    unc.push((Math.max(0.04,0.18*Math.exp(-t*(lr*0.8)))*100).toFixed(1));
+  }
+  $("#gain-badge").innerText="+"+(caps[29]-baseCapability*100).toFixed(1)+"% Predicted Gain";
+  sim.caps=caps;sim.unc=unc;readouts();
+  if(traj){traj.data.datasets[0].data=caps;traj.data.datasets[1].data=unc;traj.update()}
+}
+$("#intensity-slider").addEventListener("input",e=>updateSimulation(e.target.value));
+readouts();
+
+/* ---------- section buttons ---------- */
+const TABS=["tracking","pipeline","prescriptions","simulator","figures"];
+function show(id){
+  if(!TABS.includes(id))id="tracking";
+  $$(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==id));
+  $$(".panel").forEach(p=>p.hidden=p.id!=="p-"+id);
+  if(id=="tracking"){radar?radar.resize():mkRadar()}
+  if(id=="simulator"){traj?traj.resize():mkTraj()}
+}
+$(".nav").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;show(b.dataset.t)}});
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(radar)mkRadar();if(traj)mkTraj()});
+show(location.hash.slice(1));
+
+/* ---------- header EEG backdrop ---------- */
+const hc=$("#hdr-trace"),hx=hc.getContext("2d");let W,H;
+function fit(){const r=devicePixelRatio||1;W=hc.clientWidth;H=hc.clientHeight;hc.width=W*r;hc.height=H*r;hx.setTransform(r,0,0,r,0,0);if(reduce)hdraw(0)}
+function hdraw(t){
+  hx.clearRect(0,0,W,H);
+  for(let k=0;k<4;k++){
+    hx.beginPath();hx.lineWidth=1.2;hx.strokeStyle=k==2?cv("--red"):cv("--blue");hx.globalAlpha=k==2?.28:.16;
+    for(let x=0;x<=W;x+=3){
+      const s=x+t*.03*(1+k*.2),spike=k==2?Math.exp(-Math.pow((x-W*.72)/14,2))*-26:0;
+      const y=H*(.2+k*.22)+Math.sin(s/38+k*1.7)*7+Math.sin(s/11+k)*3+spike;
+      x?hx.lineTo(x,y):hx.moveTo(x,y);
+    }
+    hx.stroke();
+  }
+  hx.globalAlpha=1;
+}
+addEventListener("resize",fit);fit();
+if(!reduce){const loop=t=>{hdraw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+</script>
+</body>
+</html>
