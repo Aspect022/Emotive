@@ -53,8 +53,12 @@ class ArchC(nn.Module):
     Branch B: Riemannian tangent MLP (525-D) -> z_B (128)
     Fusion:   Learnable soft 3-weight gate over (z_A, z_B, blend)
     """
-    def __init__(self):
+    ABLATIONS = ("none", "graph_only", "cov_only", "concat", "no_aux", "no_dec")
+
+    def __init__(self, ablation: str = "none"):
         super().__init__()
+        assert ablation in self.ABLATIONS, ablation
+        self.ablation = ablation
         # Branch A: one shared-weight GATv2 per band, then spectral transformer
         self.band_gat  = nn.ModuleList([GATv2Layer(13, 64, GAT_HEADS) for _ in range(N_BANDS)])
         self.band_proj = nn.ModuleList([nn.Linear(64, EMB_DIM) for _ in range(N_BANDS)])
@@ -67,7 +71,7 @@ class ArchC(nn.Module):
 
         # Gated 2-way fusion
         self.gate = nn.Sequential(nn.Linear(EMB_DIM * 2, 2), nn.Softmax(dim=1))
-        self.proj = nn.Linear(EMB_DIM, EMB_DIM)
+        self.proj = nn.Linear(EMB_DIM * 2 if ablation == "concat" else EMB_DIM, EMB_DIM)
         self.norm = nn.LayerNorm(EMB_DIM)
         self.dec  = DECLayer()
         self.edl  = EDLHead()
@@ -85,9 +89,20 @@ class ArchC(nn.Module):
         # B: Riemannian
         zb = self.mlp_r(x_riem)                      # (B,128)
 
-        # Soft gate fusion
-        g  = self.gate(torch.cat([za, zb], 1))       # (B,2)
-        z  = g[:, 0:1] * za + g[:, 1:2] * zb
+        # Fusion (soft gate by default; ablations replace or remove a branch)
+        g = None
+        if self.ablation == "graph_only":
+            z = za
+        elif self.ablation == "cov_only":
+            z = zb
+        elif self.ablation == "concat":
+            z = torch.cat([za, zb], 1)
+        else:
+            g = self.gate(torch.cat([za, zb], 1))    # (B,2)
+            z = g[:, 0:1] * za + g[:, 1:2] * zb
         z  = self.norm(self.proj(z))
 
-        return {"z": z, "q": self.dec(z), **self.edl(z)}
+        out = {"z": z, "q": self.dec(z), **self.edl(z)}
+        if g is not None:
+            out["gate"] = g                          # lets us report the learned weights
+        return out

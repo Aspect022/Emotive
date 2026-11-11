@@ -33,7 +33,8 @@ class EDLHead(nn.Module):
         }
 
 
-def edl_loss(out: dict, labels: torch.Tensor, epoch: int, anneal: int = 15) -> torch.Tensor:
+def edl_loss(out: dict, labels: torch.Tensor, epoch: int, anneal: int = 15,
+             class_weights: torch.Tensor | None = None) -> torch.Tensor:
     K    = out["prob"].shape[1]
     y_oh = F.one_hot(labels, K).float()
     alpha, S, prob = out["alpha"], out["S"], out["prob"]
@@ -52,8 +53,12 @@ def edl_loss(out: dict, labels: torch.Tensor, epoch: int, anneal: int = 15) -> t
         - (torch.lgamma(at) - torch.lgamma(bt)).sum(1, keepdim=True)
         + ((at - bt) * (torch.digamma(at)
            - torch.digamma(at.sum(1, keepdim=True)))).sum(1, keepdim=True)
-    ).mean()
-    return mse.sum(1).mean() + lam * kl
+    )
+    per = mse.sum(1, keepdim=True) + lam * kl          # (B,1)
+    if class_weights is not None:
+        w = class_weights[labels].unsqueeze(1)
+        return (per * w).sum() / w.sum()
+    return per.mean()
 
 
 # ── DEC ───────────────────────────────────────────────────────────────────────

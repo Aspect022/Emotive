@@ -3,454 +3,462 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CogProfile-Net — Cognitive Digital Twin & XAI Architecture</title>
+<title>CogProfile Digital Twin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="results/digital_twin/twin_data.js"></script>
 <style>
 :root{
   --bg:#14171A;--s1:#1B1F23;--s2:#22272B;--s3:#2D3236;--ln:#35393C;--ln2:#484E54;
   --tx:#E8EDF2;--tx2:#B0BCC7;--mu:#8A96A3;--blue:#A4D8FF;--blue-d:#5A8BAF;--blue-a:rgba(164,216,255,.18);
   --red:#EE005A;--red-a:rgba(238,0,90,.14);--ok:#34d399;--warn:#fbbf24;--on-blue:#0b0e11;
-  color-scheme:dark;box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  --c0:#7fb2ff;--c1:#f2a85a;--c2:#4fd1a1;--c3:#b48cf2;--c4:#ff7a9a;
+  --low:#ff6b8b;--med:#e8c95a;--high:#6fb6ff;
+  color-scheme:dark;box-sizing:border-box}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
   --bg:#eef2f6;--s1:#ffffff;--s2:#f8fafc;--s3:#e8edf2;--ln:#d5dde5;--ln2:#b9c4cf;
   --tx:#14202b;--tx2:#445261;--mu:#5d6b79;--blue:#0a6aa6;--blue-d:#6d9bbd;--blue-a:rgba(10,106,166,.14);
-  --red:#c2004a;--red-a:rgba(194,0,74,.1);--ok:#0f8a5f;--warn:#9a5f00;--on-blue:#fff;color-scheme:light}}
-:root[data-theme="dark"]{--bg:#14171A;--s1:#1B1F23;--s2:#22272B;--s3:#2D3236;--ln:#35393C;--ln2:#484E54;--tx:#E8EDF2;--tx2:#B0BCC7;--mu:#8A96A3;--blue:#A4D8FF;--blue-d:#5A8BAF;--blue-a:rgba(164,216,255,.18);--red:#EE005A;--red-a:rgba(238,0,90,.14);--ok:#34d399;--warn:#fbbf24;--on-blue:#0b0e11;color-scheme:dark}
+  --red:#c2004a;--red-a:rgba(194,0,74,.1);--ok:#0f8a5f;--warn:#9a5f00;--on-blue:#fff;
+  --c0:#2a6fdb;--c1:#c56f12;--c2:#14875c;--c3:#7a45c4;--c4:#c43d5a;
+  --low:#c43d5a;--med:#b38a12;--high:#2a6fdb;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#14171A;--s1:#1B1F23;--s2:#22272B;--s3:#2D3236;--ln:#35393C;--ln2:#484E54;--tx:#E8EDF2;--tx2:#B0BCC7;--mu:#8A96A3;--blue:#A4D8FF;--blue-d:#5A8BAF;--blue-a:rgba(164,216,255,.18);--red:#EE005A;--red-a:rgba(238,0,90,.14);--ok:#34d399;--warn:#fbbf24;--on-blue:#0b0e11;--c0:#7fb2ff;--c1:#f2a85a;--c2:#4fd1a1;--c3:#b48cf2;--c4:#ff7a9a;--low:#ff6b8b;--med:#e8c95a;--high:#6fb6ff;color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
 [hidden]{display:none!important}
-.wrap{max-width:1200px;margin:0 auto;padding:20px 20px 56px}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 56px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 h1,h2,h3,h4,p{margin:0}
-.card{background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:20px}
+.card{background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:18px;min-width:0}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-
-/* header */
-.hdr{position:relative;overflow:hidden;background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:28px}
-.hdr canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hdr-in{position:relative;display:flex;gap:24px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.badge{padding:4px 12px;border-radius:999px;font-size:.78rem;border:1px solid var(--ln);background:var(--s2);color:var(--tx2);display:inline-flex;align-items:center;gap:8px}
-.badge.acc{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.hdr{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:24px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.badge{padding:4px 12px;border-radius:999px;font-size:.78rem;border:1px solid var(--ln);background:var(--s2);color:var(--tx2)}
 .badge.blue{color:var(--blue);font-weight:600}
-.badge.ok{color:var(--ok)}
-.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-.pulse{animation:pulse 1.8s ease-out infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%,100%{box-shadow:0 0 0 7px transparent}}
-h1{font-size:clamp(1.8rem,4.2vw,3rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;max-width:20ch}
-.hdr p.lede{color:var(--tx2);margin-top:12px;max-width:62ch}
-.subject{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
-.subject b{display:block;font-size:.95rem}.subject small{color:var(--mu);font-size:.72rem}
-.avatar{width:46px;height:46px;border-radius:12px;border:1px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-weight:800}
-
-/* nav */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin:6px 0 8px;background:var(--bg);scrollbar-width:none}
+h1{font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.06;letter-spacing:-.03em;font-weight:800}
+.lede{color:var(--tx2);margin-top:10px;max-width:72ch}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+select{font:600 .9rem "JetBrains Mono",monospace;padding:8px 12px;border-radius:9px;border:1px solid var(--blue);background:var(--s2);color:var(--tx)}
+.nav{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin:6px 0 4px;background:var(--bg);scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;font:600 .88rem "Bricolage Grotesque",sans-serif;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--s2);color:var(--tx2);cursor:pointer;transition:background .15s,border-color .15s}
+.tab{flex:0 0 auto;font:600 .88rem "Bricolage Grotesque",sans-serif;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--s2);color:var(--tx2);cursor:pointer}
 .tab:hover{border-color:var(--blue)}
 .tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
-
-/* sections */
-.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:18px 0 16px}
-.sec-h h2{font-size:1.6rem;letter-spacing:-.02em;font-weight:800}
-.sec-h p{color:var(--tx2);max-width:64ch;margin-top:4px;font-size:.92rem}
-.sub-h{margin:26px 0 12px}.sub-h h3{font-size:1.1rem;font-weight:800}.sub-h p{color:var(--mu);font-size:.85rem}
-.btn{display:inline-block;font:600 .82rem "Bricolage Grotesque",sans-serif;padding:8px 14px;border-radius:9px;border:1px solid var(--blue);color:var(--blue);background:transparent;text-decoration:none;cursor:pointer}
-.btn:hover{background:var(--blue-a)}
-.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{filter:brightness(1.1)}
-
-/* pipeline */
-.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
-.stage{position:relative;padding:22px 14px 0 0;border-top:2px solid var(--ln2)}
-.stage::before{content:"";position:absolute;top:-6px;left:0;width:10px;height:10px;border-radius:50%;background:var(--blue)}
-.stage.key{border-top-color:var(--red)}.stage.key::before{background:var(--red);box-shadow:0 0 0 5px var(--red-a)}
-.stage .no{font-size:.74rem;color:var(--mu)}
-.stage h4{font-size:1rem;font-weight:800;margin:2px 0 4px}
-.stage .shape{font-size:.74rem;color:var(--blue)}.stage.key .shape{color:var(--red);font-weight:800}
-.stage p{font-size:.8rem;color:var(--tx2);margin-top:8px}
-
-/* kpis */
-.kpis{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:12px}
-.kpi .lab{font-size:.82rem;color:var(--mu);font-weight:600}
-.kpi .val{font-size:2rem;font-weight:800;line-height:1.15;margin:4px 0}
-.kpi .note{font-size:.8rem;color:var(--tx2)}
-.kpi.lead{border-color:var(--blue);background:linear-gradient(160deg,var(--blue-a),transparent 60%),var(--s2)}
-.kpi.lead .val{font-size:2.3rem;font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
-.bar{height:6px;border-radius:3px;background:var(--s3);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
-
-/* map */
-.mgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px}
-.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--ln)}
-.card-h h3{font-size:1.05rem;font-weight:800}.card-h p{font-size:.8rem;color:var(--mu);margin-top:2px}
-.tag{font-size:.74rem;padding:3px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--s1);color:var(--blue)}
-.tag.red{color:var(--red);border-color:var(--red)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip{font:600 .8rem "Bricolage Grotesque",sans-serif;padding:6px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--s1);color:var(--tx2);cursor:pointer}
+.sec-h{margin:16px 0 14px}.sec-h h2{font-size:1.5rem;letter-spacing:-.02em;font-weight:800}
+.sec-h p{color:var(--tx2);max-width:78ch;margin-top:4px;font-size:.92rem}
+.card h3{font-size:1.02rem;font-weight:800}.card .sub{font-size:.8rem;color:var(--mu);margin:2px 0 12px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.g73{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px}
+.stack{display:grid;gap:14px}
+.kpi .lab{font-size:.8rem;color:var(--mu);font-weight:600}
+.kpi .val{font-size:1.8rem;font-weight:800;line-height:1.15;margin:4px 0}
+.kpi .note{font-size:.78rem;color:var(--tx2)}
+.prof{display:grid;gap:12px}
+.pr .top{display:flex;justify-content:space-between;gap:8px;font-size:.86rem}
+.pr .top b{font-weight:600}
+.track{position:relative;height:14px;border-radius:7px;background:var(--s3);margin-top:6px}
+.track .ci{position:absolute;top:0;bottom:0;border-radius:7px;opacity:.35}
+.track .pt{position:absolute;top:-3px;width:4px;height:20px;border-radius:2px;margin-left:-2px}
+.track .ref{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--mu)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.75rem;color:var(--mu);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rec{display:grid;gap:10px}
+.rec .item{background:var(--s1);border:1px solid var(--ln);border-radius:10px;padding:11px 12px}
+.rec .item small{display:block;color:var(--mu);font-size:.74rem;font-weight:600}
+.rec .item b{font-size:.98rem}.rec .item p{font-size:.8rem;color:var(--tx2);margin-top:3px}
+.chart{position:relative;height:300px}.chart.sm{height:220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font:600 .78rem "Bricolage Grotesque",sans-serif;padding:6px 11px;border-radius:8px;border:1px solid var(--ln);background:var(--s1);color:var(--tx2);cursor:pointer}
 .chip:hover{border-color:var(--blue)}.chip[aria-pressed="true"]{background:var(--s3);border-color:var(--blue);color:var(--tx)}
-.mapwrap{width:100%;max-width:390px;margin:0 auto 14px;aspect-ratio:1}
+.btn{font:700 .84rem "Bricolage Grotesque",sans-serif;padding:9px 14px;border-radius:9px;border:1px solid var(--blue);color:var(--blue);background:transparent;cursor:pointer}
+.btn:hover{background:var(--blue-a)}.btn.ok{border-color:var(--ok);color:var(--ok)}.btn.no{border-color:var(--red);color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.log{font-size:.78rem;color:var(--mu);min-height:1.4em}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mu);font-weight:600;font-size:.76rem}
+tr.best td{color:var(--blue);font-weight:700}
+.tm{display:grid;grid-template-columns:auto repeat(3,1fr);gap:3px;font-size:.78rem;max-width:300px}
+.tm div{padding:7px 4px;text-align:center;border-radius:5px}
+.tm .h{color:var(--mu);font-size:.72rem}
+.raster{width:100%;height:56px;display:block}
+.mapwrap{width:100%;max-width:380px;margin:0 auto;aspect-ratio:1}
 svg.scalp{width:100%;height:100%;display:block}
-.head{fill:var(--s1);stroke:var(--ln2);stroke-width:3}.nose,.ear{fill:var(--s2);stroke:var(--ln2);stroke-width:2.5}
-.n{cursor:pointer}.n circle{stroke:var(--tx2);stroke-width:2;transition:r .3s}.n text{font:800 9.5px "JetBrains Mono",monospace;pointer-events:none}
-.n.hi circle{fill:var(--blue);filter:drop-shadow(0 0 6px var(--blue-a))}.n.hi text{fill:var(--on-blue)}
-.n.md circle{fill:var(--blue-d)}.n.md text{fill:#fff}
-.n.lo circle{fill:var(--s3);stroke:var(--mu)}.n.lo text{fill:var(--tx)}
-.n.df circle{fill:var(--red);filter:drop-shadow(0 0 7px var(--red-a))}.n.df text{fill:#fff}
-.n.sel circle{stroke:var(--tx);stroke-width:4}
-.n:focus-visible{outline:none}.n:focus-visible circle{stroke:var(--tx);stroke-width:4}
-.detail{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:14px;min-height:128px}
-.detail .ch{font-size:.8rem;color:var(--blue);font-weight:800}
-.detail .ba{font-weight:800;margin:4px 0}.detail p{font-size:.84rem;color:var(--tx2)}
-.sal{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.76rem;color:var(--mu)}
-.sal .bar{flex:1;margin:0}
-.lobes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--ln)}
-.lobe{background:var(--s1);border:1px solid var(--ln);border-radius:8px;padding:8px;text-align:center;font-size:.72rem;color:var(--mu)}
-.lobe b{display:block;color:var(--blue);font-size:.78rem}.lobe.df b{color:var(--red)}
-.radar{position:relative;width:100%;height:320px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.8rem;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--s1);margin-top:10px}
-.row.df{border-color:var(--red);background:var(--red-a)}
-.row span:first-child{font-weight:600;display:flex;align-items:center;gap:8px}
-
-/* prescriptions */
-.rx{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.rx .card{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.rx h4{font-size:1.15rem;font-weight:800;margin:12px 0 6px;line-height:1.25}
-.bio{background:var(--s1);border:1px solid var(--ln);border-left:3px solid var(--red);border-radius:10px;padding:12px;margin:14px 0}
-.bio b{font-size:.8rem;color:var(--blue)}.bio p{font-size:.84rem;margin-top:4px}
-.rx ul{list-style:none;margin:8px 0 0;padding:0}
-.rx li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:.86rem}.rx li:last-child{border:0}
-.rx li::before{content:"▶";color:var(--red);font-size:.7rem;margin-top:3px}
-.rx .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--ln);font-size:.82rem;color:var(--blue);font-weight:600}
-.small{font-size:.8rem;color:var(--mu);font-weight:600}
-
-/* simulator */
-.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-input[type=range]{width:140px;accent-color:var(--red);cursor:pointer}
-.pill{font-size:.8rem;background:var(--s1);border:1px solid var(--ln);padding:4px 10px;border-radius:8px}
-.gain{background:var(--red);color:#fff;padding:5px 14px;border-radius:9px;font-weight:800;font-size:.84rem}
-.sim{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px}
-.chart{position:relative;height:360px}
-.stat{padding:14px 0;border-bottom:1px solid var(--ln)}.stat:last-child{border:0}
-.stat b{display:block;font-size:1.7rem;line-height:1.15}.stat span{font-size:.8rem;color:var(--mu)}
-
-/* figures */
-.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.fig{display:block;text-decoration:none;color:inherit;background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:14px;transition:border-color .15s}
+.head{fill:var(--s1);stroke:var(--ln2);stroke-width:3}.nose{fill:var(--s2);stroke:var(--ln2);stroke-width:2.5}
+.n{cursor:pointer}.n text{font:800 9px "JetBrains Mono",monospace;pointer-events:none}
+.scale{height:10px;border-radius:5px;background:linear-gradient(90deg,#2166ac,#92c5de,#f7f7f7,#f4a582,#b2182b);margin-top:8px}
+.scale-l{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mu)}
+.caveat{font-size:.82rem;color:var(--tx2);background:var(--s1);border:1px solid var(--ln);border-left:3px solid var(--warn);border-radius:10px;padding:10px 12px;margin-top:12px}
+.verdict{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:7px;margin-left:6px;vertical-align:2px}
+.verdict.y{background:var(--blue-a);color:var(--blue)}.verdict.n{background:var(--red-a);color:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fig{display:block;text-decoration:none;color:inherit;background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:12px}
 .fig:hover{border-color:var(--blue)}
-.shot{aspect-ratio:16/9;background:var(--s1);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin-bottom:12px;display:grid;place-items:center}
-.shot img{width:100%;height:100%;object-fit:cover}
-.ph{display:none;padding:12px;text-align:center;font-size:.74rem;color:var(--mu)}
-.fig b{display:block}.fig small{color:var(--mu);font-size:.74rem}
-footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--ln);text-align:center;font-size:.78rem;color:var(--mu)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--s3);border:1px solid var(--blue);color:var(--tx);padding:10px 16px;border-radius:10px;font-size:.84rem;z-index:40;max-width:90vw}
-
-@media (max-width:1000px){.pipe{grid-template-columns:repeat(3,1fr);row-gap:28px}.mgrid,.rx,.sim{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi.lead{grid-column:1/-1}.figs{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.pipe,.figs,.kpis{grid-template-columns:1fr}.hdr{padding:20px}.lobes{grid-template-columns:1fr 1fr}.chart{height:300px}}
-@media (prefers-reduced-motion:reduce){.pulse{animation:none}.n circle{transition:none}}
+.fig img{width:100%;border-radius:8px;background:#fff;display:block;margin-bottom:8px}
+.fig b{display:block;font-size:.9rem}.fig small{color:var(--mu);font-size:.76rem}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--ln);text-align:center;font-size:.76rem;color:var(--mu)}
+.empty{padding:40px;text-align:center;color:var(--mu)}
+@media (max-width:900px){.g2,.g3,.g73,.figs{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.g4{grid-template-columns:1fr}.hdr{padding:18px}.chart{height:260px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-
 <header class="hdr">
-  <canvas id="hdr-trace" aria-hidden="true"></canvas>
-  <div class="hdr-in">
-    <div>
-      <div class="badges">
-        <span class="badge acc mono">Accuracy: 81.74% ± 0.62%</span>
-        <span class="badge blue">Architecture C (CogProfile-Net v5)</span>
-        <span class="badge mono">14-Channel Emotiv EPOC X @ 128 Hz</span>
-        <span class="badge ok"><span class="dot pulse"></span>Digital Twin Online</span>
-      </div>
-      <h1>Cognitive Digital Twin & Cortical XAI Telemetry</h1>
-      <p class="lede">Closed-loop neuro-adaptive system mapping 14-electrode EEG dynamics to cortical Brodmann areas, extracting GATv2 attention networks, and prescribing evidence-based cognitive interventions.</p>
-    </div>
-    <div class="subject">
-      <div><small>Subject profile</small><b>Participant 18 (EPOC X)</b><small class="mono">Montage: 10-20 Standard</small></div>
-      <div class="avatar mono">P18</div>
-    </div>
-  </div>
+  <div class="badges" id="badges"></div>
+  <h1>Cognitive Digital Twin</h1>
+  <p class="lede">One evolving model per participant, built from their answers and their EEG. It keeps a Bayesian estimate of each ability, updates it after every answer, tracks how engagement moves from moment to moment, and is tested on whether it predicts what the person does next.</p>
+  <div class="pick"><label for="who" class="mono" style="font-size:.85rem;color:var(--mu)">Participant</label><select id="who"></select><span id="who-note" class="mono" style="font-size:.78rem;color:var(--mu)"></span></div>
 </header>
 
-<nav class="nav" role="tablist" aria-label="Dashboard sections">
-  <button class="tab" role="tab" data-t="tracking">Live tracking</button>
-  <button class="tab" role="tab" data-t="pipeline">Pipeline</button>
-  <button class="tab" role="tab" data-t="prescriptions">Prescriptions</button>
-  <button class="tab" role="tab" data-t="simulator">Trajectory simulator</button>
+<nav class="nav" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" data-t="twin">Twin profile</button>
+  <button class="tab" role="tab" data-t="whatif">What-if simulator</button>
+  <button class="tab" role="tab" data-t="engagement">Engagement</button>
+  <button class="tab" role="tab" data-t="brain">Brain maps</button>
+  <button class="tab" role="tab" data-t="validation">Validation</button>
   <button class="tab" role="tab" data-t="figures">Figures</button>
 </nav>
 
-<main>
-<!-- TRACKING -->
-<section class="panel" id="p-tracking" role="tabpanel">
-  <div class="sub-h" style="margin-top:12px"><h3>Tracking state</h3><p>Current index values and the cognitive state the twin is reporting.</p></div>
-  <div class="kpis">
-    <div class="card kpi lead">
-      <div class="lab">Active cognitive state</div>
-      <div class="val">Mental Arithmetic</div>
-      <div class="note"><span class="dot" style="display:inline-block;color:var(--ok);margin-right:6px"></span>Posterior probability <b class="mono">28.4%</b></div>
-      <div class="bar"><i style="width:28.4%"></i></div>
-    </div>
-    <div class="card kpi"><div class="lab">Engagement index</div><div class="val mono" style="color:var(--blue)">1.420</div><div class="note"><b class="mono" style="color:var(--blue)">β / (α + θ)</b> · Optimal Fronto-Parietal</div></div>
-    <div class="card kpi"><div class="lab">Cognitive fatigue index</div><div class="val mono" style="color:var(--blue)">0.640</div><div class="note"><b class="mono" style="color:var(--warn)">θ / α</b> · Nominal Homeostatic Load</div></div>
-    <div class="card kpi"><div class="lab">Dirichlet uncertainty</div><div class="val mono" style="color:var(--red)">u = 0.180</div><div class="note"><b class="mono" style="color:var(--ok)">91.4%</b> Subjective Confidence</div></div>
-  </div>
-
-  <div class="sub-h"><h3>State mapping</h3><p>Where on the scalp and cortex the state comes from, and how the profile compares with baseline.</p></div>
-  <div class="mgrid">
+<main id="app">
+<!-- TWIN -->
+<section class="panel" id="p-twin" role="tabpanel">
+  <div class="g4" id="kpis" style="margin-top:8px"></div>
+  <div class="g73" style="margin-top:14px">
     <div class="card">
-      <div class="card-h">
-        <div><h3>2D scalp topography & GATv2 attention network</h3><p>Interactive 10-20 montage showing GATv2 edge weights and task activations.</p></div>
-        <span class="tag red mono"><span class="dot" style="display:inline-block;color:var(--red);margin-right:6px"></span>Red: Deficit Target</span>
-      </div>
-      <div class="chips" id="chips" role="group" aria-label="Task"></div>
-      <div class="mapwrap">
-        <svg class="scalp" viewBox="0 0 400 400" role="group" aria-label="10-20 scalp montage with 14 electrodes">
-          <circle class="head" cx="200" cy="200" r="160"/>
-          <polygon class="nose" points="180,42 200,16 220,42"/>
-          <path class="ear" d="M 38,175 A 15,35 0 0,0 38,225"/><path class="ear" d="M 362,175 A 15,35 0 0,1 362,225"/>
-          <g id="gat"></g><g id="nodes"></g>
-        </svg>
-      </div>
-      <div class="detail" aria-live="polite">
-        <div class="ch mono" id="d-ch">Click or hover over any electrode</div>
-        <div class="ba" id="d-ba">Neuro-anatomical region & Brodmann area</div>
-        <div class="sal" id="d-sal" hidden><span>Saliency</span><div class="bar"><i id="d-bar" style="width:0"></i></div><span class="mono" id="d-sv"></span></div>
-        <p id="d-fn">Select any electrode on the scalp montage to inspect underlying Brodmann area mappings, cortical lobe affiliation, and primary cognitive specialization.</p>
-      </div>
-      <div class="lobes">
-        <div class="lobe">Prefrontal<b class="mono">AF3, AF4</b></div>
-        <div class="lobe">DLPFC / Frontal<b class="mono">F3, F4, F7, F8</b></div>
-        <div class="lobe df">Parietal<b class="mono">P7, P8 (Deficit)</b></div>
-        <div class="lobe">Occipital<b class="mono">O1, O2</b></div>
-        <div class="lobe">Temporal<b class="mono">T7, T8</b></div>
-        <div class="lobe">Fronto-Central<b class="mono">FC5, FC6</b></div>
-      </div>
+      <h3>Ability profile</h3>
+      <p class="sub">Chance of answering a medium question correctly, with 90% credible interval. Dashed line = cohort average.</p>
+      <div class="prof" id="profile"></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>twin estimate</span><span><i style="background:var(--blue);opacity:.35"></i>90% interval</span><span><i style="border-left:2px dashed var(--mu);width:0;border-radius:0"></i>cohort</span></div>
     </div>
     <div class="card">
-      <div class="card-h"><h3>Cognitive state radar</h3><span class="tag mono">Dirichlet Posterior</span></div>
-      <div class="radar"><canvas id="radar"></canvas></div>
-      <div class="row"><span><i class="dot" style="color:var(--ok)"></i>Primary strengths</span><b>Working Memory, Mental Arithmetic</b></div>
-      <div class="row df"><span style="color:var(--red)"><i class="dot pulse" style="color:var(--red)"></i>Targeted deficit</span><b>Pattern Recognition, Sustained Attention</b></div>
+      <h3>What the twin suggests</h3>
+      <p class="sub">Derived from the posterior, not from fixed rules.</p>
+      <div class="rec" id="rec"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>The twin evolving, answer by answer</h3>
+    <p class="sub">Line: general ability with 90% band. Bars: the twin's prediction <i>before</i> each answer; dots: what actually happened (top = correct).</p>
+    <div class="chart"><canvas id="evo"></canvas></div>
+  </div>
+</section>
+
+<!-- WHAT-IF -->
+<section class="panel" id="p-whatif" role="tabpanel" hidden>
+  <div class="sec-h"><h2>What-if simulator</h2><p>Feed the twin hypothetical answers and watch it update. This runs the same Bayesian update the model uses on real data, in your browser. Nothing here changes the stored twin.</p></div>
+  <div class="g73">
+    <div class="card">
+      <h3>Add a hypothetical answer</h3>
+      <div class="chips" id="w-task" role="group" aria-label="Task"></div>
+      <div class="chips" id="w-level" role="group" aria-label="Difficulty"></div>
+      <div class="btns">
+        <button class="btn ok" id="w-yes">Answered correctly</button>
+        <button class="btn no" id="w-no">Answered wrong</button>
+        <button class="btn" id="w-reset">Reset to stored twin</button>
+      </div>
+      <p class="log mono" id="w-log"></p>
+      <div class="prof" id="w-profile" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>Predicted score on the next activity</h3>
+      <p class="sub" id="w-sub"></p>
+      <div class="chart sm"><canvas id="w-pmf"></canvas></div>
+      <div class="rec" id="w-rec" style="margin-top:12px"></div>
     </div>
   </div>
 </section>
 
-<!-- PIPELINE -->
-<section class="panel" id="p-pipeline" role="tabpanel" hidden>
-  <div class="sec-h">
-    <div><h2>CogProfile-Net deep learning pipeline</h2><p>Hierarchical Riemannian Manifold Projection, Spatial Band-GATv2, and Spectral Transformer with Evidential Head.</p></div>
-    <a class="btn" href="../figures/cogprofile_net_architecture.png" target="_blank" rel="noopener">View high-res diagram</a>
+<!-- ENGAGEMENT -->
+<section class="panel" id="p-engagement" role="tabpanel" hidden>
+  <div class="sec-h"><h2>Engagement dynamics</h2><p>Every 4-second EEG trial is labelled low, medium or high engagement from the frontal β/(α+θ) index (cohort terciles). A Markov chain then describes how this person moves between states, shrunk toward the cohort chain when there is little data.</p></div>
+  <div class="card">
+    <h3>State across the visit</h3>
+    <p class="sub" id="e-sub"></p>
+    <svg class="raster" id="raster" preserveAspectRatio="none" role="img" aria-label="Engagement state per trial"></svg>
+    <div class="legend"><span><i style="background:var(--low)"></i>low</span><span><i style="background:var(--med)"></i>medium</span><span><i style="background:var(--high)"></i>high</span></div>
   </div>
-  <div class="card"><div class="pipe" id="pipe"></div></div>
+  <div class="g3" style="margin-top:14px">
+    <div class="card"><h3>This person's chain</h3><p class="sub">P(next trial state | current state)</p><div class="tm" id="tm-p"></div></div>
+    <div class="card"><h3>Cohort chain</h3><p class="sub">Pooled over all 25 participants</p><div class="tm" id="tm-c"></div></div>
+    <div class="card"><h3>Typical stay in a state</h3><p class="sub">Expected seconds before switching</p><div id="dwell"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Forecast: the next two minutes</h3>
+    <p class="sub">State probabilities from the last observed trial, propagated through this person's chain.</p>
+    <div class="chart sm"><canvas id="e-fc"></canvas></div>
+  </div>
 </section>
 
-<!-- PRESCRIPTIONS -->
-<section class="panel" id="p-prescriptions" role="tabpanel" hidden>
-  <div class="sec-h">
-    <div><h2>Neuro-adaptive cognitive prescriptions</h2><p>Targeted training protocols addressing the Pattern Recognition misclassification error (parieto-occipital overload).</p></div>
-    <span class="tag mono"><i class="dot pulse" style="display:inline-block;color:var(--ok);margin-right:6px"></i>Clinically Validated Regimen</span>
+<!-- BRAIN -->
+<section class="panel" id="p-brain" role="tabpanel" hidden>
+  <div class="sec-h"><h2>Brain maps (cohort, data-derived)</h2><p>How each task shifts band power and electrode coupling relative to the same person's average across tasks, tested across participants. Colour = t statistic. A ring marks an effect that survives false-discovery-rate correction.</p></div>
+  <div class="g73">
+    <div class="card">
+      <div class="chips" id="b-task" role="group" aria-label="Task"></div>
+      <div class="chips" id="b-band" role="group" aria-label="Band or coupling"></div>
+      <div class="mapwrap"><svg class="scalp" viewBox="0 0 400 400" role="img" aria-label="Scalp map"><circle class="head" cx="200" cy="200" r="160"/><polygon class="nose" points="180,42 200,16 220,42"/><g id="edges"></g><g id="nodes"></g></svg></div>
+      <div class="scale"></div><div class="scale-l mono"><span>t = −4 (lower)</span><span>0</span><span>+4 (higher)</span></div>
+    </div>
+    <div class="card">
+      <h3 id="b-title"></h3>
+      <p class="sub" id="b-sub"></p>
+      <div id="b-detail" class="rec"></div>
+      <div class="caveat" id="b-note"></div>
+    </div>
   </div>
-  <div class="rx" id="rx"></div>
 </section>
 
-<!-- SIMULATOR -->
-<section class="panel" id="p-simulator" role="tabpanel" hidden>
-  <div class="sec-h">
-    <div><h2>Digital twin 30-session trajectory simulator</h2><p>Adjust weekly training frequency to re-simulate asymptotic neuroplasticity recovery curves in real-time.</p></div>
-    <div class="ctrl">
-      <label for="intensity-slider" class="small">Training dosage:</label>
-      <input id="intensity-slider" type="range" min="1" max="5" value="4">
-      <span id="intensity-val" class="pill mono">4 days/wk</span>
-      <span id="gain-badge" class="gain mono">+33.45% Predicted Gain</span>
-    </div>
-  </div>
-  <div class="sim">
-    <div class="card"><div class="chart"><canvas id="trajectoryChart"></canvas></div></div>
-    <div class="card" style="padding-top:6px;padding-bottom:6px">
-      <div class="stat"><b class="mono" id="s-cap" style="color:var(--blue)">–</b><span>Pattern Recognition mastery at session 30</span></div>
-      <div class="stat"><b class="mono" id="s-unc" style="color:var(--red)">–</b><span>Epistemic vacuity uncertainty at session 30</span></div>
-    </div>
-  </div>
+<!-- VALIDATION -->
+<section class="panel" id="p-validation" role="tabpanel" hidden>
+  <div class="sec-h"><h2>Does the twin predict anything?</h2><p>Leave-one-participant-out: for every person, all cohort quantities are fitted on the other 24, then the twin is run on them blind. Lower log-loss is better.</p></div>
+  <div class="g2" id="val"></div>
 </section>
 
 <!-- FIGURES -->
 <section class="panel" id="p-figures" role="tabpanel" hidden>
-  <div class="sec-h"><div><h2>Generated publication figures & artifacts</h2><p>High-resolution scientific assets formatted for academic papers and viva presentations.</p></div></div>
+  <div class="sec-h"><h2>Figures</h2><p>Generated by <span class="mono">python build_digital_twin.py</span> for the report and slides.</p></div>
   <div class="figs" id="figs"></div>
 </section>
 </main>
-
-<footer>CogProfile-Net • Explainable AI & Cognitive Digital Twin Architecture • Major Project 2026</footer>
+<footer id="foot"></footer>
 </div>
-<div class="toast" id="toast" role="status" hidden></div>
-
 <script>
+"use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mono="'JetBrains Mono', monospace";
+const D=window.TWIN_DATA;
+if(!D){document.getElementById("app").innerHTML='<div class="card empty">No twin data found. Run <span class="mono">python build_digital_twin.py</span> to create results/digital_twin/twin_data.js.</div>';throw new Error("no data")}
+const TASKS=D.meta.tasks,LAB=D.meta.labels,LEVELS=D.meta.levels,POP=D.population,V=D.validation;
+const TCOL=i=>cv("--c"+i);
+const fmt=(x,d=2)=>x==null?"–":Number(x).toFixed(d), pct=x=>Math.round(x*100)+"%";
 
-/* ---------- data ---------- */
-// name, x, y, lobe, brodmann, function  (order matches the saliency arrays)
-const CH=[
-["AF3",142,89,"Prefrontal","BA 9/10 (Frontopolar / Anterior Prefrontal Cortex)","Executive control, working memory gating, attentional orientation, ocular artifact monitoring."],
-["F7",89,131,"Frontal","BA 45/47 (Inferior Frontal Gyrus / Broca’s Area Proximity)","Verbal processing, inner speech, semantic retrieval, working memory phonological loop."],
-["F3",142,131,"Frontal","BA 9/46 (Dorsolateral Prefrontal Cortex - DLPFC)","Working memory manipulation, mental arithmetic calculation, rule-guided cognitive flexibility."],
-["FC5",100,166,"Fronto-Central","BA 6 (Premotor Cortex and Supplementary Motor Area)","Motor planning, cognitive-motor interface, sensorimotor rhythm modulation (Mu wave)."],
-["T7",69,200,"Temporal","BA 21/22 (Middle Temporal Gyrus / Wernicke’s Area Adjacent)","Auditory verbal memory, language comprehension, syntactic integration, semantic representations."],
-["P7",89,269,"Parietal","BA 39/40 (Temporo-Parietal Junction / Angular Gyrus)","Numerical quantity processing, mathematical symbol comprehension, cross-modal sensory binding."],
-["O1",151,324,"Occipital","BA 17/18 (Primary Visual Cortex - V1/V2)","Visual pattern recognition, orientation and contrast perception, visual Alpha rhythm generator."],
-["O2",249,324,"Occipital","BA 17/18 (Primary Visual Cortex - V1/V2)","Global visual scene processing, geometric shape extraction, spatial frequency discrimination."],
-["P8",311,269,"Parietal","BA 39/40 (Right Temporo-Parietal Junction / Supramarginal Gyrus)","Visuospatial transformation, 3D mental rotation, spatial coordinates representation."],
-["T8",331,200,"Temporal","BA 21/22 (Right Middle Temporal Gyrus)","Environmental sound processing, pitch perception, emotional speech prosody decoding."],
-["FC6",300,166,"Fronto-Central","BA 6 (Premotor Cortex and Supplementary Motor Area)","Spatial motor coordination, action monitoring, contralateral motor preparation."],
-["F4",258,131,"Frontal","BA 9/46 (Dorsolateral Prefrontal Cortex - DLPFC)","Sustained attention, spatial working memory, error monitoring, non-verbal abstract reasoning."],
-["F8",311,131,"Frontal","BA 45/47 (Right Inferior Frontal Gyrus)","Response inhibition, selective attentional gating, emotional valence processing."],
-["AF4",258,89,"Prefrontal","BA 9/10 (Frontopolar / Anterior Prefrontal Cortex)","Inhibitory control, vigilance maintenance, cognitive branching."]];
-const SAL={"Mental Arithmetic":[0.72,0.45,0.95,0.5,0.2,0.88,0.15,0.18,0.42,0.25,0.48,0.78,0.4,0.65],"Pattern Recognition":[0.3,0.35,0.4,0.38,0.25,0.68,0.98,0.96,0.92,0.3,0.42,0.45,0.35,0.28],"Working Memory":[0.82,0.52,0.92,0.6,0.28,0.78,0.22,0.25,0.82,0.32,0.55,0.9,0.5,0.8],"Reading Comprehension":[0.6,0.92,0.75,0.55,0.96,0.84,0.3,0.28,0.35,0.42,0.38,0.58,0.45,0.52],"Sustained Attention":[0.96,0.62,0.8,0.58,0.3,0.45,0.2,0.22,0.48,0.35,0.68,0.94,0.65,0.95]};
-const ARCS=[["AF3","F3","blue",2.3,.5],["AF3","AF4","blue",3.5,.72],["F7","T7","blue",3.2,.66],["F3","P7","red",3.9,.79],["F3","F4","blue",3.1,.64],["T7","P7","red",2.6,.55],["P7","O1","red",1.9,.42],["O1","O2","blue",4,.81],["O2","P8","red",2.7,.57],["P8","F4","red",3.4,.7],["F4","AF4","blue",2.1,.46]];
-const STAGES=[
-["14-Ch EEG Stream","[B, 14, 128] @ 128 Hz","Emotiv EPOC X 10-20 montage with 1.0s sub-windows & 75% overlap."],
-["Riemannian Tangent","105 Tangent Dims","Covariance projection onto Fréchet geometric mean manifold."],
-["Spatial Band-GATv2","4-Head Dynamic Edge","Multi-band graph attention over 14 electrode spatial coordinates."],
-["Spectral Transformer","Cross-Band Self-Attn","Fuses cross-spectral dynamic couplings across δ, θ, α, β, γ."],
-["Dirichlet Evidential","81.74% Accuracy","Subjective logic parameterizing Dirichlet prior and vacuity u = K/S."],
-["Digital Twin & XAI","+32.66% Recovery","2D Scalp topomaps, cognitive state tracking, and adaptive drills."]];
-const RX=[
-{task:"Pattern Recognition",title:"Visuospatial Feature Extraction & Gestalt Matrix Reasoning",circuit:"Occipito-Parietal Visual Stream (O1/O2, P8) & Ventral Spatial Feature Network",bio:"Amplify Parietal Gamma (30-45 Hz) phase synchrony; enhance visual Alpha desynchronization during stimulus scan.",drills:["Raven’s Progressive Matrices 3x3 geometric completion drills","Speed Visual Search: locate conjunction targets among high-density distractors","Spatial Rotation 3D comparison (Shepard-Metzler isometric figures)"]},
-{task:"Sustained Attention",title:"Inhibitory Vigilance & Continuous Performance (Stroop & Flanker)",circuit:"Prefrontal Frontopolar Cortex (AF3/AF4) & Anterior Cingulate / Salience Network",bio:"Raise Fronto-Parietal Engagement Ratio (Beta / (Alpha + Theta)); suppress sudden Theta drift lapses.",drills:["Stroop Color-Word interference training (rapid distractor suppression)","Eriksen Flanker visual target discrimination (respond to central arrow flankers)","Psychomotor Vigilance Task (PVT): maintain response latency under 250ms for 10 minutes"]}];
-const FIGS=[["cogprofile_net_architecture.png","Architecture","Architecture Pipeline"],["xai_cortical_topomap.png","Cortical Topomap","5-Task Cortical Topomaps"],["xai_gat_connectivity.png","GATv2 Graph","GATv2 Functional Network"]];
-
-/* ---------- static renders ---------- */
-$("#pipe").innerHTML=STAGES.map((s,i)=>`<div class="stage${i==4?" key":""}"><div class="no mono">Stage 0${i+1}</div><h4>${s[0]}</h4><div class="shape mono">${s[1]}</div><p>${s[2]}</p></div>`).join("");
-$("#rx").innerHTML=RX.map(r=>`<article class="card"><div>
-  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="tag">${r.task}</span><span class="tag red">Priority Level: Advanced (Intensive Neuro-Plasticity)</span></div>
-  <h4>${r.title}</h4><p class="small" style="font-weight:400"><b style="color:var(--tx)">Target cortical circuit:</b> ${r.circuit}</p>
-  <div class="bio"><b>EEG biomarker objective</b><p>${r.bio}</p></div>
-  <div class="small">Prescribed cognitive drills</div><ul>${r.drills.map(d=>`<li>${d}</li>`).join("")}</ul></div>
-  <div class="foot"><span>⏱ 25 mins/day, 5 days/week</span><button class="btn red" data-title="${r.title}">Launch drill protocol</button></div></article>`).join("");
-$("#figs").innerHTML=FIGS.map(f=>`<a class="fig" href="../figures/${f[0]}" target="_blank" rel="noopener"><div class="shot"><img src="../figures/${f[0]}" alt="${f[1]}" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src='figures/'+'${f[0]}';this.closest('a').href='figures/'+'${f[0]}';}else{this.style.display='none';this.nextElementSibling.style.display='block';}"><div class="ph">Preview loads when this page sits next to the <span class="mono">figures/</span> folder.</div></div><b>${f[2]}</b><small class="mono">${f[0]}</small></a>`).join("");
-
-const archBtn=$(".sec-h a.btn");
-if(archBtn){const ti=new Image();ti.onerror=()=>{archBtn.href="figures/cogprofile_net_architecture.png"};ti.src=archBtn.href}
-
-let tt;
-$("#rx").addEventListener("click",e=>{const b=e.target.closest("button[data-title]");if(!b)return;const t=$("#toast");t.textContent="Launching interactive training drill protocol: "+b.dataset.title;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)});
-
-/* ---------- scalp map ---------- */
-const P={};CH.forEach(c=>P[c[0]]=c);
-$("#gat").innerHTML=ARCS.map(([a,b,c,w,o])=>`<line x1="${P[a][1]}" y1="${P[a][2]}" x2="${P[b][1]}" y2="${P[b][2]}" stroke="var(--${c})" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`).join("");
-$("#nodes").innerHTML=CH.map(c=>`<g class="n lo" tabindex="0" role="button" aria-label="Electrode ${c[0]}" data-c="${c[0]}"><circle cx="${c[1]}" cy="${c[2]}" r="14"/><text x="${c[1]}" y="${c[2]+3.5}" text-anchor="middle">${c[0]}</text></g>`).join("");
-$("#chips").innerHTML=Object.keys(SAL).map(k=>`<button class="chip" aria-pressed="false" data-task="${k}">${k}</button>`).join("");
-let task="Working Memory",sel=null;
-function showDetail(name){
-  sel=name;const i=CH.findIndex(c=>c[0]==name),c=CH[i],s=SAL[task][i];
-  $$(".n").forEach(n=>n.classList.toggle("sel",n.dataset.c==name));
-  $("#d-ch").textContent=name+" ("+c[3]+" Lobe)";$("#d-ba").textContent=c[4];$("#d-fn").textContent=c[5];
-  $("#d-sal").hidden=false;$("#d-bar").style.width=(s*100)+"%";$("#d-sv").textContent=s.toFixed(2);
+/* ---------- maths: the same model as src/digital_twin/ability.py ---------- */
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2)), phi=z=>Math.exp(-0.5*z*z)/Math.sqrt(2*Math.PI);
+const ratio=z=>z<-6?(-z-1/z):phi(z)/Phi(z);
+const thr=(t,l)=>POP.thresholds[t+"|"+l];
+const hv=k=>{const h=[1,0,0,0,0,0];h[1+k]=1;return h};
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const mv=(P,h)=>P.map(r=>dot(r,h));
+function clone(st){return{m:st.m.slice(),P:st.P.map(r=>r.slice())}}
+function ability(st,k){const h=hv(k);return[dot(h,st.m),Math.sqrt(Math.max(dot(h,mv(st.P,h)),1e-12))]}
+function predict(st,k,l){const h=hv(k);return Phi((dot(h,st.m)-thr(TASKS[k],l))/Math.sqrt(1+dot(h,mv(st.P,h))+2*POP.drift))}
+function update(st,k,l,y){
+  if(POP.drift>0)st.P=st.P.map((r,i)=>r.map((v,j)=>v+(i==j?POP.drift:0)));
+  const h=hv(k),Ph=mv(st.P,h),s2=1+dot(h,Ph),s=Math.sqrt(s2),mu=dot(h,st.m)-thr(TASKS[k],l),sg=y?1:-1;
+  const z=sg*mu/s,v=ratio(z),w=v*(v+z);
+  st.m=st.m.map((x,i)=>x+sg*v*Ph[i]/s);
+  st.P=st.P.map((r,i)=>r.map((x,j)=>x-w*Ph[i]*Ph[j]/s2));
 }
-function switchTask(name){
-  task=name;
-  $$(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.task==name));
-  $$(".n").forEach((g,i)=>{
-    const s=SAL[name][i],ch=CH[i][0];
-    g.querySelector("circle").setAttribute("r",(12+s*9).toFixed(1));
-    g.classList.remove("hi","md","lo","df");
-    g.classList.add(ch=="P7"||ch=="P8"?"df":s>.7?"hi":s>.4?"md":"lo");
-  });
-  if(sel)showDetail(sel);
-}
-$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)switchTask(b.dataset.task)});
-$$(".n").forEach(g=>{
-  g.addEventListener("mouseenter",()=>showDetail(g.dataset.c));
-  g.addEventListener("click",()=>showDetail(g.dataset.c));
-  g.addEventListener("focus",()=>showDetail(g.dataset.c));
-  g.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();showDetail(g.dataset.c)}});
-});
-switchTask("Working Memory");
+function totalVar(st){return TASKS.reduce((s,_,k)=>{const h=hv(k);return s+dot(h,mv(st.P,h))},0)}
+function infoGain(st,k){const p=predict(st,k,"medium"),b=totalVar(st);let a=0;
+  for(const[y,py]of[[1,p],[0,1-p]]){const c=clone(st);const d=POP.drift;POP.drift=0;update(c,k,"medium",y);POP.drift=d;a+=py*totalVar(c)}return b-a}
+function relStrength(st,k){const c=[0,0,0,0,0,0];const H=TASKS.map((_,i)=>hv(i));
+  for(let j=0;j<6;j++){c[j]=H[k][j]-H.filter((_,i)=>i!=k).reduce((s,h)=>s+h[j],0)/4}
+  const mu=dot(c,st.m),sd=Math.sqrt(Math.max(dot(c,mv(st.P,c)),1e-12));return Phi(mu/sd)}
+const suggested=(st,k)=>LEVELS.reduce((b,l)=>Math.abs(predict(st,k,l)-.85)<Math.abs(predict(st,k,b)-.85)?l:b,LEVELS[0]);
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function scorePmf(st,k,n=800){const[mu,sd]=ability(st,k),mix=POP.mix[TASKS[k]],r=rng(7),out=new Array(mix.length+1).fill(0);
+  for(let d=0;d<n;d++){const u1=r()||1e-9,u2=r(),a=mu+sd*Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+    let pmf=[1];for(const l of mix){const p=Phi(a-thr(TASKS[k],l)),nx=new Array(pmf.length+1).fill(0);
+      pmf.forEach((v,i)=>{nx[i]+=v*(1-p);nx[i+1]+=v*p});pmf=nx}
+    pmf.forEach((v,i)=>out[i]+=v/n)}return out}
 
-/* ---------- charts ---------- */
-const baseCapability=0.52;
-const sim={
-  caps:[11.8,14.9,15.9,18.7,20.2,22.6,25.1,24.1,25.2,28.3,28.8,29.6,31.6,32.3,34.1,34.9,36.3,35.2,35.5,36.4,36.9,37.0,38.6,37.3,38.6,40.9,39.9,41.1,42.1,42.4],
-  unc:[16.3,15.7,15.1,13.3,12.8,12.1,10.7,10.5,10.5,10.9,9.2,8.5,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0,8.0]};
-let radar=null,traj=null;
-function mkRadar(){
-  if(radar)radar.destroy();
-  radar=new Chart($("#radar"),{type:"radar",data:{
-    labels:["Mental Arithmetic","Pattern Recognition","Working Memory","Reading Comprehension","Sustained Attention"],
-    datasets:[{label:"Current Profile",data:[28.4,9.0,23.9,20.9,17.9],backgroundColor:cv("--blue-a"),borderColor:cv("--blue"),borderWidth:2.5,pointBackgroundColor:cv("--red"),pointBorderColor:cv("--tx"),pointBorderWidth:2,pointRadius:4.5},
-             {label:"Target Baseline",data:[25,25,25,25,25],backgroundColor:"transparent",borderColor:cv("--mu"),borderDash:[5,5],borderWidth:1.5,pointRadius:0}]},
-    options:{responsive:true,maintainAspectRatio:false,
-      scales:{r:{angleLines:{color:cv("--ln")},grid:{color:cv("--ln")},pointLabels:{color:cv("--tx"),font:{size:11,weight:"700"}},ticks:{display:false,max:50,min:0}}},
-      plugins:{legend:{labels:{color:cv("--tx2"),font:{size:11}}}}}});
-}
-function mkTraj(){
-  if(traj)traj.destroy();
-  traj=new Chart($("#trajectoryChart"),{type:"line",data:{
-    labels:Array.from({length:30},(_,i)=>"Sess "+(i+1)),
-    datasets:[{label:"Pattern Recognition Mastery (%)",data:sim.caps,borderColor:cv("--blue"),backgroundColor:cv("--blue-a"),fill:true,tension:.35,borderWidth:3,pointRadius:2,pointHoverRadius:6},
-              {label:"Epistemic Vacuity Uncertainty (%)",data:sim.unc,borderColor:cv("--red"),borderDash:[4,4],borderWidth:2,tension:.2,pointRadius:0,yAxisID:"y1"}]},
-    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
-      scales:{
-        x:{grid:{color:cv("--ln")},ticks:{color:cv("--mu"),maxTicksLimit:10,font:{family:mono}}},
-        y:{grid:{color:cv("--ln")},ticks:{color:cv("--blue"),font:{family:mono}},title:{display:true,text:"Capability Mastery (%)",color:cv("--blue"),font:{weight:"bold"}}},
-        y1:{position:"right",grid:{display:false},ticks:{color:cv("--red"),font:{family:mono}},title:{display:true,text:"Uncertainty (%)",color:cv("--red"),font:{weight:"bold"}}}},
-      plugins:{legend:{labels:{color:cv("--tx"),font:{size:11}}}}}});
-}
-function readouts(){$("#s-cap").textContent=Number(sim.caps[29]).toFixed(1)+"%";$("#s-unc").textContent=Number(sim.unc[29]).toFixed(1)+"%"}
-function updateSimulation(daysPerWeek){
-  $("#intensity-val").innerText=daysPerWeek+" days/wk";
-  const lr=0.075*(parseFloat(daysPerWeek)/4.0),caps=[],unc=[];
-  for(let t=1;t<=30;t++){
-    const gain=0.35*(1.0-Math.exp(-t*lr));
-    caps.push(((baseCapability+gain)*100).toFixed(1));
-    unc.push((Math.max(0.04,0.18*Math.exp(-t*(lr*0.8)))*100).toFixed(1));
-  }
-  $("#gain-badge").innerText="+"+(caps[29]-baseCapability*100).toFixed(1)+"% Predicted Gain";
-  sim.caps=caps;sim.unc=unc;readouts();
-  if(traj){traj.data.datasets[0].data=caps;traj.data.datasets[1].data=unc;traj.update()}
-}
-$("#intensity-slider").addEventListener("input",e=>updateSimulation(e.target.value));
-readouts();
+/* ---------- header ---------- */
+const best=V?V.A_next_answer:null;
+$("#badges").innerHTML=[
+  `${D.meta.n_participants} participants`,`${D.meta.n_questions.toLocaleString()} answers`,`${D.meta.n_trials.toLocaleString()} EEG trials`,
+  V?`Validated leave-one-participant-out`:`Validation not run`,
+  D.meta.has_decoder?`CogProfile-Net outputs linked`:null].filter(Boolean).map((b,i)=>`<span class="badge${i==3?" blue":""}">${b}</span>`).join("");
+$("#foot").textContent=`Generated ${D.meta.generated.replace("T"," ")} by build_digital_twin.py · participants shown by code only`;
+const TW=D.twins;
+$("#who").innerHTML=TW.map((t,i)=>`<option value="${i}">${t.code}</option>`).join("");
+let cur=0, charts={};
+const gAll=TW.map(t=>t.state.m[0]);
 
-/* ---------- section buttons ---------- */
-const TABS=["tracking","pipeline","prescriptions","simulator","figures"];
-function show(id){
-  if(!TABS.includes(id))id="tracking";
+/* ---------- twin profile ---------- */
+function profileHTML(st,base){
+  return TASKS.map((t,k)=>{const[mu,sd]=ability(st,k),b=thr(t,"medium");
+    const lo=Phi(mu-1.645*sd-b),hi=Phi(mu+1.645*sd-b),pt=Phi(mu-b),ref=POP.rates[t+"|medium"],c=TCOL(k);
+    const seen=base&&base.observed[t]?`${base.observed[t].n} answered, ${pct(base.observed[t].accuracy)} correct`:(base?"not attempted":"");
+    return`<div class="pr"><div class="top"><b>${LAB[t]}</b><span class="mono">${pct(pt)} <span style="color:var(--mu)">[${pct(lo)}–${pct(hi)}]</span></span></div>
+    <div class="track" title="${LAB[t]}: ${pct(pt)}"><div class="ci" style="left:${lo*100}%;width:${(hi-lo)*100}%;background:${c}"></div><div class="ref" style="left:${ref*100}%"></div><div class="pt" style="left:${pt*100}%;background:${c}"></div></div>
+    <div style="font-size:.72rem;color:var(--mu);margin-top:3px">${seen}</div></div>`}).join("")}
+
+function recHTML(st,obs){
+  const gains=TASKS.map((_,k)=>infoGain(st,k)),nk=gains.indexOf(Math.max(...gains));
+  const rel=TASKS.map((_,k)=>relStrength(st,k)),wk=rel.indexOf(Math.min(...rel)),sk=rel.indexOf(Math.max(...rel));
+  const focus=rel[wk]<0.2?`<b>${LAB[TASKS[wk]]}</b><p>${pct(1-rel[wk])} sure it is below this person's own average.</p>`
+    :`<b>No confident weakness yet</b><p>Lowest is ${LAB[TASKS[wk]]}, but only ${pct(1-rel[wk])} sure it is below their own average. The data support one general ability plus small task offsets, so telling tasks apart needs more answers.</p>`;
+  const strong=rel[sk]>0.8?`<b>${LAB[TASKS[sk]]}</b><p>${pct(rel[sk])} sure it is above their own average.</p>`:`<b>None confident</b><p>Highest is ${LAB[TASKS[sk]]} (${pct(rel[sk])}).</p>`;
+  const lv=TASKS.map((t,k)=>`${LAB[t].split(" ")[0]} <b class="mono">${suggested(st,k)}</b>`).join(" · ");
+  return`<div class="item"><small>Assess next</small><b>${LAB[TASKS[nk]]}</b><p>This activity shrinks the twin's uncertainty most (expected variance drop ${fmt(gains[nk],3)}).</p></div>
+  <div class="item"><small>Practice focus</small>${focus}</div>
+  <div class="item"><small>Relative strength</small>${strong}</div>
+  <div class="item"><small>Difficulty for ~85% success</small><p style="color:var(--tx)">${lv}</p></div>`}
+
+function renderTwin(){
+  const tw=TW[cur],st=clone(tw.state);
+  const g=st.m[0],gp=Math.round(gAll.filter(x=>x<g).length/gAll.length*100);
+  const h=tw.history,ll=-h.reduce((s,x)=>s+Math.log(x.correct?x.p_pred:1-x.p_pred),0)/h.length;
+  const hit=h.filter(x=>(x.p_pred>=.5)==!!x.correct).length/h.length;
+  const occ=tw.engagement.occupancy,fat=tw.neural.fatigue_trend;
+  $("#who-note").textContent=`${h.length} answers · ${tw.neural.n_trials} EEG trials`;
+  $("#kpis").innerHTML=`
+   <div class="card kpi"><div class="lab">General ability</div><div class="val mono">${gp}<span style="font-size:1rem">th pct</span></div><div class="note">g = ${fmt(g)} ± ${fmt(Math.sqrt(st.P[0][0]))} (cohort mean 0)</div></div>
+   <div class="card kpi"><div class="lab">Twin's track record here</div><div class="val mono">${pct(hit)}</div><div class="note">answers called right before they happened · log-loss ${fmt(ll,3)}</div></div>
+   <div class="card kpi"><div class="lab">Time in high engagement</div><div class="val mono">${pct(occ[2])}</div><div class="note">low ${pct(occ[0])} · medium ${pct(occ[1])}</div></div>
+   <div class="card kpi"><div class="lab">Fatigue trend (θ/α)</div><div class="val mono">${fat.slope>=0?"+":""}${fmt(fat.slope,3)}</div><div class="note">per minute ± ${fmt(fat.se,3)} (SE)${Math.abs(fat.slope)>2*fat.se?" · clear trend":" · no clear trend"}</div></div>`;
+  $("#profile").innerHTML=profileHTML(st,tw);
+  $("#rec").innerHTML=recHTML(st,tw.observed);
+  const labels=h.map((_,i)=>i+1),gm=h.map(x=>{const a=x.ability[TASKS[0]];return a[0]});
+  // general ability = mean over tasks of task ability (equals g + mean offset)
+  const gmean=h.map(x=>TASKS.reduce((s,t)=>s+x.ability[t][0],0)/5),gsd=h.map(x=>TASKS.reduce((s,t)=>s+x.ability[t][1],0)/5);
+  if(charts.evo)charts.evo.destroy();
+  charts.evo=new Chart($("#evo"),{data:{labels,datasets:[
+    {type:"line",label:"ability (upper 90%)",data:gmean.map((m,i)=>m+1.645*gsd[i]),borderWidth:0,pointRadius:0,fill:"+1",backgroundColor:cv("--blue-a"),yAxisID:"y"},
+    {type:"line",label:"ability (lower 90%)",data:gmean.map((m,i)=>m-1.645*gsd[i]),borderWidth:0,pointRadius:0,yAxisID:"y"},
+    {type:"line",label:"general ability",data:gmean,borderColor:cv("--blue"),borderWidth:2.5,pointRadius:0,tension:.25,yAxisID:"y"},
+    {type:"bar",label:"predicted P(correct)",data:h.map(x=>x.p_pred),backgroundColor:h.map(x=>TCOL(TASKS.indexOf(x.task))+"55"),yAxisID:"y1",barPercentage:1,categoryPercentage:.9},
+    {type:"scatter",label:"actual",data:h.map((x,i)=>({x:i,y:x.correct?1.04:-0.04})),pointBackgroundColor:h.map(x=>TCOL(TASKS.indexOf(x.task))),pointBorderColor:cv("--tx"),pointBorderWidth:.5,pointRadius:3.5,yAxisID:"y1"}]},
+   options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{labels:{color:cv("--tx2"),filter:i=>!i.text.includes("90%"),boxWidth:12}},
+      tooltip:{callbacks:{title:it=>{const x=h[it[0].dataIndex];return`Q${it[0].dataIndex+1} · ${LAB[x.task]} (${x.level}) · ${x.correct?"correct":"wrong"}`}},filter:i=>i.datasetIndex==2||i.datasetIndex==3}},
+    scales:{x:{type:"category",ticks:{color:cv("--mu"),maxTicksLimit:12},grid:{color:cv("--ln")}},
+      y:{position:"left",title:{display:true,text:"ability (cohort = 0)",color:cv("--blue")},ticks:{color:cv("--mu")},grid:{color:cv("--ln")}},
+      y1:{position:"right",min:-0.1,max:1.1,title:{display:true,text:"P(correct)",color:cv("--mu")},ticks:{color:cv("--mu"),stepSize:.25},grid:{display:false}}}}});
+}
+
+/* ---------- what-if ---------- */
+let ws,wTask=0,wLevel="medium",wLog=[];
+$("#w-task").innerHTML=TASKS.map((t,k)=>`<button class="chip" data-k="${k}">${LAB[t]}</button>`).join("");
+$("#w-level").innerHTML=LEVELS.map(l=>`<button class="chip" data-l="${l}">${l}</button>`).join("");
+function wRender(){
+  $$("#w-task .chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k==wTask));
+  $$("#w-level .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==wLevel));
+  $("#w-profile").innerHTML=profileHTML(ws,null);
+  $("#w-log").textContent=wLog.length?`Added: ${wLog.join(" → ")}`:`Stored twin ${TW[cur].code}. Next ${LAB[TASKS[wTask]]} (${wLevel}) predicted ${pct(predict(ws,wTask,wLevel))} correct.`;
+  const pm=scorePmf(ws,wTask),ev=pm.reduce((s,v,i)=>s+v*i,0);
+  $("#w-sub").textContent=`${LAB[TASKS[wTask]]}, usual 10-question mix · expected ${fmt(ev,1)}/10`;
+  if(charts.pmf)charts.pmf.destroy();
+  charts.pmf=new Chart($("#w-pmf"),{type:"bar",data:{labels:pm.map((_,i)=>i),datasets:[{label:"probability",data:pm,backgroundColor:TCOL(wTask)}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
+      scales:{x:{title:{display:true,text:"score out of 10",color:cv("--mu")},ticks:{color:cv("--mu")},grid:{display:false}},y:{ticks:{color:cv("--mu"),callback:v=>pct(v)},grid:{color:cv("--ln")}}}}});
+  $("#w-rec").innerHTML=recHTML(ws,null);
+}
+function wReset(){ws=clone(TW[cur].state);wLog=[];wRender()}
+$("#w-task").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){wTask=+b.dataset.k;wRender()}});
+$("#w-level").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){wLevel=b.dataset.l;wRender()}});
+$("#w-yes").onclick=()=>{update(ws,wTask,wLevel,1);wLog.push(`${LAB[TASKS[wTask]].split(" ")[0]} ${wLevel} ✓`);wRender()};
+$("#w-no").onclick=()=>{update(ws,wTask,wLevel,0);wLog.push(`${LAB[TASKS[wTask]].split(" ")[0]} ${wLevel} ✗`);wRender()};
+$("#w-reset").onclick=wReset;
+
+/* ---------- engagement ---------- */
+const SC=()=>[cv("--low"),cv("--med"),cv("--high")];
+function tmHTML(T){const n=["low","med","high"];
+  return`<div class="h"></div>${n.map(x=>`<div class="h">${x}</div>`).join("")}`+T.map((r,i)=>`<div class="h" style="text-align:right">${n[i]}</div>`+r.map(v=>`<div class="mono" style="background:color-mix(in srgb,var(--blue) ${Math.round(v*80)}%,var(--s1));color:${v>.45?"var(--on-blue)":"var(--tx)"}">${v.toFixed(2)}</div>`).join("")).join("")}
+function renderEng(){
+  const e=TW[cur].engagement,c=D.cohort.markov,t=e.times,tmax=Math.max(...t)+4,sc=SC();
+  $("#raster").setAttribute("viewBox",`0 0 ${tmax} 10`);
+  $("#raster").innerHTML=t.map((x,i)=>`<rect x="${x}" y="0" width="4" height="10" fill="${sc[e.states[i]]}"/>`).join("");
+  $("#e-sub").textContent=`${t.length} trials over ${fmt(tmax/60,1)} minutes · gaps are breaks between activities or trials rejected for artifacts · ${e.n_transitions} back-to-back transitions`;
+  $("#tm-p").innerHTML=tmHTML(e.T);$("#tm-c").innerHTML=tmHTML(c.T);
+  $("#dwell").innerHTML=["low","medium","high"].map((n,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--ln);font-size:.86rem"><span><i class="dot" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${sc[i]};margin-right:6px"></i>${n}</span><span class="mono">${fmt(e.dwell_s[i],1)} s <span style="color:var(--mu)">(cohort ${fmt(c.dwell_s[i],1)})</span></span></div>`).join("");
+  const fc=TW[cur].forecast.engagement_next;
+  if(charts.fc)charts.fc.destroy();
+  charts.fc=new Chart($("#e-fc"),{type:"line",data:{labels:fc.map((_,i)=>i*4+" s"),datasets:["low","medium","high"].map((n,j)=>({label:n,data:fc.map(r=>r[j]),borderColor:sc[j],backgroundColor:sc[j]+"55",fill:true,pointRadius:0,tension:.3}))},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{ticks:{color:cv("--mu"),maxTicksLimit:8},grid:{display:false}},y:{stacked:true,min:0,max:1,ticks:{color:cv("--mu"),callback:v=>pct(v)},grid:{color:cv("--ln")}}},plugins:{legend:{labels:{color:cv("--tx2")}}}}});
+}
+
+/* ---------- brain maps ---------- */
+const XY={AF3:[142,89],F7:[89,131],F3:[142,131],FC5:[100,166],T7:[69,200],P7:[89,269],O1:[151,324],O2:[249,324],P8:[311,269],T8:[331,200],FC6:[300,166],F4:[258,131],F8:[311,131],AF4:[258,89]};
+const REGION={AF3:"left prefrontal",AF4:"right prefrontal",F7:"left inferior frontal",F8:"right inferior frontal",F3:"left dorsolateral frontal",F4:"right dorsolateral frontal",FC5:"left fronto-central",FC6:"right fronto-central",T7:"left temporal",T8:"right temporal",P7:"left parietal",P8:"right parietal",O1:"left occipital",O2:"right occipital"};
+let bTask=TASKS[0],bBand="alpha";
+function div(t){const x=Math.max(-1,Math.min(1,t/4)),stops=[[33,102,172],[146,197,222],[247,247,247],[244,165,130],[178,24,43]];
+  const p=(x+1)/2*4,i=Math.min(3,Math.floor(p)),f=p-i,a=stops[i],b=stops[i+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`}
+$("#b-task").innerHTML=TASKS.map(t=>`<button class="chip" data-t="${t}">${LAB[t]}</button>`).join("");
+$("#b-band").innerHTML=[...D.meta.bands,"coupling"].map(b=>`<button class="chip" data-b="${b}">${b}</button>`).join("");
+function renderBrain(){
+  $$("#b-task .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==bTask));
+  $$("#b-band .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.b==bBand));
+  const ch=D.meta.channels,sig=D.cohort.signatures[bTask],con=D.cohort.connectivity[bTask];
+  if(bBand=="coupling"){
+    $("#edges").innerHTML=con.edges.slice(0,10).map(([a,b,m,t,q])=>`<line x1="${XY[a][0]}" y1="${XY[a][1]}" x2="${XY[b][0]}" y2="${XY[b][1]}" stroke="${t>0?"#d6604d":"#4393c3"}" stroke-width="${1+Math.min(Math.abs(t),6)*.9}" stroke-opacity=".85" stroke-linecap="round" ${q<.05?"":'stroke-dasharray="5 5"'}/>`).join("");
+    $("#nodes").innerHTML=ch.map(c=>`<g class="n"><circle cx="${XY[c][0]}" cy="${XY[c][1]}" r="14" fill="var(--s3)" stroke="var(--mu)" stroke-width="1.5"/><text x="${XY[c][0]}" y="${XY[c][1]+3}" text-anchor="middle" fill="var(--tx)">${c}</text></g>`).join("");
+    $("#b-title").textContent=`${LAB[bTask]}: coupling changes`;
+    $("#b-sub").textContent=`Ten strongest changes in channel correlation vs the person's own average (n = ${con.n}). Red = stronger, blue = weaker; solid = survives FDR.`;
+    $("#b-detail").innerHTML=con.edges.slice(0,6).map(([a,b,m,t,q])=>`<div class="item"><small>${a} – ${b}</small><b class="mono">t = ${fmt(t)}</b><p>Fisher-z change ${m>0?"+":""}${fmt(m,3)} · q = ${fmt(q,3)}${q<.05?" · survives FDR":""}</p></div>`).join("");
+    $("#b-note").textContent=con.n_fdr05?`${con.n_fdr05} of 91 electrode pairs survive FDR for this task.`:`No electrode pair survives FDR for this task, so treat these as hints, not findings.`;
+    return}
+  const B=sig.bands[bBand];$("#edges").innerHTML="";
+  $("#nodes").innerHTML=ch.map((c,i)=>{const t=B.t[i],q=B.q[i];return`<g class="n" tabindex="0" data-i="${i}"><circle cx="${XY[c][0]}" cy="${XY[c][1]}" r="${12+Math.min(Math.abs(t),4)*2.2}" fill="${div(t)}" stroke="${q<.05?"var(--tx)":"var(--ln2)"}" stroke-width="${q<.05?4:1.5}"/><text x="${XY[c][0]}" y="${XY[c][1]+3}" text-anchor="middle" fill="#111">${c}</text></g>`}).join("");
+  $("#b-title").textContent=`${LAB[bTask]}: ${bBand} band`;
+  $("#b-sub").textContent=`Share of ${bBand} power during this task vs the person's own average across tasks (n = ${sig.n} participants). Hover an electrode.`;
+  const order=ch.map((_,i)=>i).sort((a,b)=>Math.abs(B.t[b])-Math.abs(B.t[a]));
+  const det=i=>`<div class="item"><small>${ch[i]} · ${REGION[ch[i]]}</small><b class="mono">t = ${fmt(B.t[i])}</b><p>${bBand} share ${B.mean[i]>0?"+":""}${fmt((Math.exp(B.mean[i])-1)*100,1)}% vs own average · q = ${fmt(B.q[i],3)}</p></div>`;
+  $("#b-detail").innerHTML=order.slice(0,3).map(det).join("");
+  $$("#nodes .n").forEach(g=>{const f=()=>{$("#b-detail").innerHTML=det(+g.dataset.i)};g.addEventListener("mouseenter",f);g.addEventListener("focus",f);g.addEventListener("click",f)});
+  const tot=TASKS.reduce((s,t)=>s+D.cohort.signatures[t].n_fdr05,0);
+  $("#b-note").textContent=sig.n_fdr05?`${sig.n_fdr05} electrode-band effects survive FDR for this task.`:`No electrode-band effect survives FDR for this task (${tot} across all five tasks). Within-person spectral differences between tasks are small in this cohort, so read the colours as tendencies.`;
+}
+$("#b-task").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){bTask=b.dataset.t;renderBrain()}});
+$("#b-band").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){bBand=b.dataset.b;renderBrain()}});
+
+/* ---------- validation ---------- */
+function renderVal(){
+  if(!V){$("#val").innerHTML='<div class="card empty">Run without --skip-validation to see these results.</div>';return}
+  const A=V.A_next_answer,B=V.B_unseen_task,C=V.C_engagement,Dd=V.D_eeg;
+  const nm={population:"Cohort rate (task × difficulty)",elo:"Elo rating",twin_general:"Twin, general ability only",twin:"Twin, general + task offsets"};
+  const rows=Object.keys(nm),bestA=rows.reduce((b,m)=>A.all[m].log_loss<A.all[b].log_loss?m:b);
+  const ci=d=>`${d.mean>0?"+":""}${fmt(d.mean,4)} [${fmt(d.ci95[0],4)}, ${fmt(d.ci95[1],4)}]`;
+  const yes=d=>d.ci95[1]<0;
+  $("#val").innerHTML=`
+  <div class="card"><h3>A · Predict the next answer${yes(A.twin_vs_population)?'<span class="verdict y">beats cohort</span>':'<span class="verdict n">no gain</span>'}</h3>
+   <p class="sub">The twin predicts each answer before seeing it, then updates.</p>
+   <table><tr><th>Model</th><th>log-loss</th><th>AUC</th><th>2nd half AUC</th></tr>
+   ${rows.map(m=>`<tr class="${m==bestA?"best":""}"><td>${nm[m]}</td><td class="mono">${fmt(A.all[m].log_loss,4)}</td><td class="mono">${fmt(A.all[m].auc,3)}</td><td class="mono">${fmt(A.second_half[m].auc,3)}</td></tr>`).join("")}</table>
+   <p class="sub" style="margin-top:10px">Twin − cohort log-loss ${ci(A.twin_vs_population)} (95% CI, bootstrap over participants). Twin − Elo ${ci(A.twin_vs_elo)}. Calibration error (ECE) ${fmt(V.A_reliability.ece,3)}.</p></div>
+  <div class="card"><h3>B · Score on a task never attempted${B.twin_minus_population_mae.ci95[1]<0?'<span class="verdict y">beats cohort</span>':'<span class="verdict n">no gain</span>'}</h3>
+   <p class="sub">Hide one task, build the twin from the rest, predict the hidden score. ${B.n_pairs} participant-task pairs.</p>
+   <table><tr><th>Model</th><th>error (points /10)</th><th>correlation</th></tr>
+   ${["population","elo","twin"].map(m=>`<tr class="${m=="twin"?"best":""}"><td>${nm[m]||m}</td><td class="mono">${fmt(B[m].mae)}</td><td class="mono">${fmt(B[m].corr)}</td></tr>`).join("")}</table>
+   <p class="sub" style="margin-top:10px">Twin − cohort error ${fmt(B.twin_minus_population_mae.mean)} points [${fmt(B.twin_minus_population_mae.ci95[0])}, ${fmt(B.twin_minus_population_mae.ci95[1])}].</p></div>
+  <div class="card"><h3>C · Engagement dynamics${C.personal<C.population?'<span class="verdict y">personal chain helps</span>':'<span class="verdict n">no gain</span>'}</h3>
+   <p class="sub">Fit each chain on the first 70% of the visit, predict the next state in the last 30%.</p>
+   <table><tr><th>Model</th><th>log-loss</th><th>accuracy</th></tr>
+   <tr><td>No dynamics (state frequencies)</td><td class="mono">${fmt(C.marginal,3)}</td><td class="mono">${pct(C.acc_marginal)}</td></tr>
+   <tr><td>Cohort chain</td><td class="mono">${fmt(C.population,3)}</td><td class="mono">${pct(C.acc_population)}</td></tr>
+   <tr class="best"><td>Personal chain</td><td class="mono">${fmt(C.personal,3)}</td><td class="mono">${pct(C.acc_personal)}</td></tr></table></div>
+  <div class="card"><h3>D · Does EEG state improve answer prediction?${yes(Dd.eeg_vs_no_eeg)?'<span class="verdict y">yes</span>':'<span class="verdict n">not detectably</span>'}</h3>
+   <p class="sub">Twin prediction recalibrated with and without the EEG state recorded during each question (${pct(Dd.coverage)} of questions have EEG).</p>
+   <table><tr><th>Model</th><th>log-loss</th><th>AUC</th></tr>
+   <tr><td>Twin (recalibrated)</td><td class="mono">${fmt(Dd.twin.log_loss,4)}</td><td class="mono">${fmt(Dd.twin.auc,3)}</td></tr>
+   <tr><td>Twin + EEG state</td><td class="mono">${fmt(Dd.twin_eeg.log_loss,4)}</td><td class="mono">${fmt(Dd.twin_eeg.auc,3)}</td></tr></table>
+   <p class="sub" style="margin-top:10px">Difference ${ci(Dd.eeg_vs_no_eeg)}. An honest null: on 4-second, per-trial-normalised EEG, engagement, fatigue, frontal theta and posterior alpha add nothing measurable beyond the answer history.</p></div>`;
+}
+
+/* ---------- figures ---------- */
+const FIGS=[["dt_validation.png","Validation","A–C at a glance"],["dt_twin_example.png","A twin evolving","Posterior abilities answer by answer"],
+ ["dt_engagement.png","Engagement dynamics","Cohort chain and per-trial states"],["dt_task_signatures.png","Spectral signatures","Within-person task effects, FDR-marked"],
+ ["dt_task_connectivity.png","Coupling changes","Strongest task-specific edges"],["cogprofile_net_architecture.png","CogProfile-Net","Task decoder architecture"]];
+$("#figs").innerHTML=FIGS.map(f=>`<a class="fig" href="figures/${f[0]}" target="_blank" rel="noopener"><img src="figures/${f[0]}" alt="${f[1]}" loading="lazy"><b>${f[1]}</b><small>${f[2]}</small></a>`).join("");
+
+/* ---------- navigation ---------- */
+const TABS=["twin","whatif","engagement","brain","validation","figures"];
+let shown=null;
+function show(id){if(!TABS.includes(id))id="twin";shown=id;
   $$(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==id));
   $$(".panel").forEach(p=>p.hidden=p.id!=="p-"+id);
-  if(id=="tracking"){radar?radar.resize():mkRadar()}
-  if(id=="simulator"){traj?traj.resize():mkTraj()}
-}
-$(".nav").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;show(b.dataset.t)}});
-addEventListener("hashchange",()=>show(location.hash.slice(1)));
-matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(radar)mkRadar();if(traj)mkTraj()});
+  ({twin:renderTwin,whatif:wReset,engagement:renderEng,brain:renderBrain,validation:renderVal})[id]?.();}
+$(".nav").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){history.replaceState(null,"","#"+b.dataset.t);show(b.dataset.t)}});
+$("#who").addEventListener("change",e=>{cur=+e.target.value;show(shown)});
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>show(shown));
 show(location.hash.slice(1));
-
-/* ---------- header EEG backdrop ---------- */
-const hc=$("#hdr-trace"),hx=hc.getContext("2d");let W,H;
-function fit(){const r=devicePixelRatio||1;W=hc.clientWidth;H=hc.clientHeight;hc.width=W*r;hc.height=H*r;hx.setTransform(r,0,0,r,0,0);if(reduce)hdraw(0)}
-function hdraw(t){
-  hx.clearRect(0,0,W,H);
-  for(let k=0;k<4;k++){
-    hx.beginPath();hx.lineWidth=1.2;hx.strokeStyle=k==2?cv("--red"):cv("--blue");hx.globalAlpha=k==2?.28:.16;
-    for(let x=0;x<=W;x+=3){
-      const s=x+t*.03*(1+k*.2),spike=k==2?Math.exp(-Math.pow((x-W*.72)/14,2))*-26:0;
-      const y=H*(.2+k*.22)+Math.sin(s/38+k*1.7)*7+Math.sin(s/11+k)*3+spike;
-      x?hx.lineTo(x,y):hx.moveTo(x,y);
-    }
-    hx.stroke();
-  }
-  hx.globalAlpha=1;
-}
-addEventListener("resize",fit);fit();
-if(!reduce){const loop=t=>{hdraw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 </script>
 </body>
 </html>

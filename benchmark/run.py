@@ -98,6 +98,7 @@ def main():
         print(f"{'='*65}")
 
         fold_results = []
+        oof = []
         t0 = time.time()
 
         for fi, (trn_idx, val_idx, te_idx) in enumerate(splits):
@@ -108,14 +109,23 @@ def main():
             ds_val = DATASET_FACTORY[arch](val_idx, X_raw, y, scalograms, **ds_kw)
             ds_te  = DATASET_FACTORY[arch](te_idx,  X_raw, y, scalograms, **ds_kw)
 
-            model = ARCH_MODEL[arch]().to(DEVICE)
+            model = (ArchC(args.ablation) if arch == "C" else ARCH_MODEL[arch]()).to(DEVICE)
             m = run_fold(arch, model, ds_trn, ds_val, ds_te, args, DEVICE)
+            if "outputs" in m:
+                o = m.pop("outputs")
+                oof.append({**o, "index": te_idx, "fold": np.full(len(te_idx), fi)})
             fold_results.append(m)
 
             print(f"\n    Fold {fi+1} result: "
                   f"acc={m['acc']*100:.2f}%  f1={m['f1']:.4f}  kappa={m['kappa']:.4f}")
 
             del model; gc.collect(); torch.cuda.empty_cache()
+
+        if oof:
+            tag = arch if args.ablation == "none" else f"{arch}_{args.ablation}"
+            path = Path(args.out_dir) / f"oof_{tag}.npz"
+            np.savez(path, **{k: np.concatenate([o[k] for o in oof]) for k in oof[0]})
+            print(f"  Saved out-of-fold outputs -> {path}")
 
         accs = [r["acc"] for r in fold_results]
         all_results[arch] = {

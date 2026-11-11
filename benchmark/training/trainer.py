@@ -49,6 +49,16 @@ def run_fold(arch_name, model, dataset_trn, dataset_val, dataset_te,
     val_dl   = make_dl(dataset_val, False)
     test_dl  = make_dl(dataset_te,  False)
 
+    ablation = getattr(args, "ablation", "none")
+    w_aux = 0.0 if ablation == "no_aux" else 0.1
+    w_dec = 0.0 if ablation == "no_dec" else 0.05
+    cls_w = None
+    if getattr(args, "class_weighted", False):
+        # inverse-frequency weights from the training labels (helps the small Pattern class)
+        y_trn = np.asarray(dataset_trn.y)[np.asarray(dataset_trn.idx)]
+        cnt = np.bincount(y_trn, minlength=5).astype(np.float32)
+        cls_w = torch.tensor(cnt.sum() / (len(cnt) * np.maximum(cnt, 1)), device=device)
+
     opt   = AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     sched = CosineAnnealingLR(opt, T_max=args.epochs, eta_min=1e-6)
     phase1 = int(args.epochs * 0.7)
@@ -62,9 +72,9 @@ def run_fold(arch_name, model, dataset_trn, dataset_val, dataset_te,
             opt.zero_grad()
             out  = fwd(model, batch, device)
             lab  = batch[-1].to(device)
-            l    = (edl_loss(out, lab, ep)
-                    + F.cross_entropy(out["prob"].log().clamp(-20,20), lab) * 0.1
-                    + dec_loss(out["q"]) * (0.05 if ep > phase1 else 0.))
+            l    = (edl_loss(out, lab, ep, class_weights=cls_w)
+                    + F.cross_entropy(out["prob"].log().clamp(-20,20), lab, weight=cls_w) * w_aux
+                    + dec_loss(out["q"]) * (w_dec if ep > phase1 else 0.))
             l.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
@@ -91,4 +101,6 @@ def run_fold(arch_name, model, dataset_trn, dataset_val, dataset_te,
     model.load_state_dict(best_state)
     test_m = evaluate_loader(model, test_dl, fwd, device)
     test_m["params"] = n_params
+    if getattr(args, "save_oof", False):
+        test_m["outputs"] = evaluate_loader(model, test_dl, fwd, device, return_outputs=True)
     return test_m

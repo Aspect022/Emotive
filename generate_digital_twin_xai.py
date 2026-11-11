@@ -1,5 +1,9 @@
 """
 generate_digital_twin_xai.py
+
+SUPERSEDED by build_digital_twin.py (Phase 2). The saliency profiles, GATv2 connectivity
+and trajectory curves below are hand-written illustrations, not model or data outputs, and
+must not be reported as results. Kept only for the architecture-diagram function.
 Orchestrates:
   1. High-resolution Architecture Pipeline Diagram (figures/cogprofile_net_architecture.png)
   2. Cortical Topography Mapping (figures/xai_cortical_topomap.png)

@@ -19,6 +19,14 @@ def get_args():
     p.add_argument("--lr",        type=float, default=3e-4)
     p.add_argument("--workers",   type=int,   default=4)
     p.add_argument("--seed",      type=int,   default=42)
+    p.add_argument("--ablation",  default="none",
+                   choices=["none", "graph_only", "cov_only", "concat", "no_aux", "no_dec"],
+                   help="Arch C ablation (paper Sect. 7). no_aux/no_dec apply to every arch.")
+    p.add_argument("--class_weighted", action="store_true",
+                   help="inverse-frequency class weights in EDL + aux loss")
+    p.add_argument("--save_oof", action="store_true",
+                   help="save out-of-fold prob/uncertainty to out_dir/oof_<arch>.npz "
+                        "(input for benchmark.calibration and build_digital_twin.py)")
     return p.parse_args()
 
 SFREQ      = 128
