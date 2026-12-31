@@ -42,6 +42,15 @@ SCAL   = ROOT / "data" / "processed" / "scalograms"
 OUTDIR = ROOT / "results" / "digital_twin"
 OUTDIR.mkdir(parents=True, exist_ok=True)
 
+
+def participant_codes(ids):
+    """Real participant id -> P01, P02... in order of first visit (same codes as the dashboard)."""
+    import pandas as pd
+    sessions = pd.read_csv(ROOT / "results" / "sessions_enriched.csv")
+    first = sessions.groupby("participant_id")["activity_start_unix_est"].min()
+    return {p: f"P{i + 1:02d}" for i, p in enumerate(sorted(ids, key=lambda p: first[p]))}
+
+
 TASK_NAMES = [
     "Mental Arithmetic",
     "Pattern Recognition",
@@ -174,6 +183,8 @@ def pool_to_band_features(scalograms, trial_ids, y_trial, subj_ids):
         mask = trial_ids == tid
         trial_feats[i] = win_features[mask].mean(axis=0)
         trial_subjs[i] = subj_ids[mask][0]
+    codes = participant_codes(np.unique(trial_subjs))
+    trial_subjs = np.array([codes[s] for s in trial_subjs], dtype=object)
 
     # FIX 4: Per-subject z-score normalisation
     print("     Applying per-subject z-score normalisation...")

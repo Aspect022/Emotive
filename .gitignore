@@ -52,3 +52,17 @@ Results2/
 # Scratch / output text files
 scripts/*.txt
 
+# Names, participant ids or exact session times: keep these on your own computer
+/results/file_forensics.md
+/results/file_inventory.csv
+/results/participant_linkage.csv
+/results/participant_linkage_report.md
+/results/preprocessing_qc.csv
+/results/session_mapping.csv
+/results/sessions_enriched.csv
+/results/sync_manifest.csv
+/results/trials_flat.csv
+
+# Other people's papers
+/Reference-papers/
+*.pdf
