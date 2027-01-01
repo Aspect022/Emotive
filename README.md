@@ -4,6 +4,8 @@
 
 **[Open the dashboard](https://aspect022.github.io/Emotive/)**
 
+[![Watch the demo](docs/cover.webp)](https://github.com/Aspect022/Emotive/releases/tag/demo-video)
+
 ![The dashboard for participant P01: ability in five tasks, suggestions, and a chart of every answer](docs/dashboard.webp)
 
 ## What we found
